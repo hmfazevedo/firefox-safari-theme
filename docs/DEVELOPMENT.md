@@ -36,6 +36,8 @@ The loader registers `safari-theme.manifest` (`content safari-theme ./`) so that
 - The whole top bar is a window drag area (`-moz-window-dragging: drag`): a button placed outside the address field (the
   former shield did) needs `no-drag`, otherwise a real click does nothing.
 - `.browserContainer` is a grid: an `position: absolute` child (the find bar) lands in an implicit row without `grid-area: 1 / 1`.
+  There is one per tab: `document.querySelector(".browserContainer")` is the first tab's, so an element placed there is invisible
+  on the other tabs and goes away with that tab. Use `gBrowser.selectedBrowser.closest(".browserContainer")`.
 - Check the real selector before claiming an element is hidden (`findbar`, `.searchmode-switcher`... may lack an id).
 - The New Tab page remembers its last render: after a change, press F5 or restart completely.
 - When replacing a CSS block by cutting between two markers, compare the list of selectors before and after.
@@ -100,16 +102,20 @@ with horizontal tabs.
 - Normal mode: no top padding on `#TabsToolbar`, `--uc-bar-bottom` (7 px) below it. Compact: 2 px top and bottom, centred.
 - Bookmarks bar: no top margin, `--uc-bar-bottom` below, no margin around bookmarks, same height with one tab or many.
 - Globe (`#identity-box`) is always at the left of the field (`inset-inline-start: 4px`, 28 px circle), Reload at the right.
-  Address text keeps the same symmetric absolute bounds at rest, on focus and while typing: 40 px on either side, or 72 px
-  when Reader is available. Native search chips and extension identity labels retain normal flow.
+  Address text keeps the same symmetric absolute bounds at rest, on focus and while typing: 40 px on either side, 72 px
+  when Reader is available, 96 px while the zoom badge shows, 132 px with both. Native search chips and extension identity labels
+  retain normal flow.
+- Zoom badge: Firefox's own `#urlbar-zoom-button` ("120 %", a click resets the zoom), restyled as a 20 px pill left of Reload
+  (or of Reader). Firefox keeps its `hidden` attribute at the default zoom; the address measure observes that attribute.
 - Insecure (http) pages: the globe keeps a transparent background and no "Not secure" label.
 - The three downloads icons (arrow, progress ring, done check) share a 16 px diameter; the Firefox ones get `scale: 0.89` and
   `translate: 0 0.7px`; the accent colour is `#0a84ff`.
 - Window buttons are round (30 px, thin SVG glyphs in `::before`; the Windows symbol is a font), red hover for close.
   Optional macOS style (Options panel, preferences `extensions.uc.macButtons` / `extensions.uc.macButtonsSide`): attributes
-  `uc-mac-buttons` and `uc-mac-left` on the root; three 12 px circles in macOS order (close, minimise, maximise), glyphs shown while
-  the group is hovered, grey when the window is inactive. Firefox gives `.titlebar-buttonbox-container` a high `order`, so moving it
-  to the left needs `order: -1 !important`. Preference observers match a pref name exactly (no prefix): register each one.
+  `uc-mac-buttons` and `uc-mac-left` on the root. The three 12 px circles are red, yellow, green on the left and green, yellow, red
+  on the right. Glyphs appear on group hover, and the buttons dim when the window is inactive. Firefox gives
+  `.titlebar-buttonbox-container` a high `order`, so moving it to the left needs `order: -1 !important`. Preference observers match
+  a pref name exactly (no prefix): register each one.
 - Corners: 22 px on panels, the address dropdown and the find bar; 12 px on context menus.
 - Page dialogs hang from the top like Safari sheets (`.content-prompt-dialog > .dialogOverlay { align-content: start }`).
 - Blue focus ring is drawn *inside* the address field (`outline-offset: -3px`); on web pages it is
@@ -139,7 +145,11 @@ Values were measured per frame with `requestAnimationFrame`; real smoothness on 
 - UI labels use Segoe UI Variable Text / Segoe UI / system-ui, preserving native sizes and weights.
 - Complete dark/light palettes colour menu surfaces, text, disabled options, Options controls and suggestions.
   Native select popups override the site gradient and option colours together; the closed web field is unchanged.
-- The zoom pill uses `FullZoom.enlarge/reduce` on the selected browser and does not intercept clicks while hidden.
+- The zoom pill uses `FullZoom.enlarge/reduce` on the selected browser and does not intercept clicks while hidden. It moves into
+  the selected tab's `.browserContainer` each time it shows. `FullZoomChange` also fires when a page opens at its site's saved
+  zoom, so the pill shows only within a second of a zoom the user asked for: `cmd_fullZoom*` commands (shortcuts, menus), Ctrl +
+  wheel (`DoZoomEnlarge` / `DoZoomReduce`, Firefox 161), its own buttons. A tab switch fires no `FullZoomChange`: the label
+  follows `TabSelect`. Label: the badge's text (`zoom-button.label`); tooltips: the View > Zoom menu labels.
 - Validation: 37 appearance/interaction checks, 16 hover/open checks, 24 menu-centering/click checks (100%/150%, three
   densities, LTR/RTL), and 64 navigation-style checks across disabled combinations, hover/rest and both palettes.
   Release screenshots include a real plus-button click advancing the zoom label to 120%.

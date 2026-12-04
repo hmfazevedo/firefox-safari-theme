@@ -165,7 +165,9 @@ panel :is(button, input, label, description) {
 
 /* Tabs: fully rounded ends (capsule), equal widths filling the row */
 #TabsToolbar {
-  padding: 0 8px var(--uc-bar-bottom) !important; /* strip of 36 + 7 = 43 px: 7 px under the strip (same air as under the address field), no margin on TOP because the bar above already has 7 px under the field; !important: Firefox's toolbar style (padding: 0) wins otherwise */
+  /* Firefox still treats this row as a title bar and fades it when the window loses focus. */
+  --inactive-titlebar-opacity: 1;
+  padding: 0 var(--uc-toolbar-edge-inset) var(--uc-bar-bottom) !important; /* strip of 36 + 7 = 43 px: 7 px under the strip (same air as under the address field), no margin on TOP because the bar above already has 7 px under the field; !important: Firefox's toolbar style (padding: 0) wins otherwise */
 }
 :root {
   --tab-border-radius: 20px !important; /* more than half a tab's height (~16 px): fully round ends, capsule */
@@ -186,9 +188,8 @@ panel :is(button, input, label, description) {
   background-color: var(--uc-hollow) !important;
 }
 
-/* Only one tab open: hide the tab row, like Safari. It comes back as soon as a second tab opens. :has() looks inside the row: a single
- * <tab> directly in the normal tab area. Exceptions so nothing is hidden wrongly: a pinned tab (separate container) or a tab group
- * (<tab-group>). The window buttons are in the top bar, so they stay visible. New tab: Ctrl+T. */
+/* By default, hide the tab row when there is only one unpinned, ungrouped tab.
+ * The Options switch keeps it visible. */
 /* The row COLLAPSES in height (and opens the same way) instead of vanishing: display: none cannot be animated. Fixed height of
  * 40 px = 2 + 36 strip + 2 (see above): max-height needs a numeric value to animate. overflow: clip is permanent, otherwise the content
  * overflows while opening. Only [fadein] tabs are counted: a closing tab loses that attribute as soon as its animation starts but stays
@@ -199,11 +200,12 @@ panel :is(button, input, label, description) {
   overflow: clip !important;
   transition: max-height var(--uc-duration) var(--uc-easing), padding-block var(--uc-duration) var(--uc-easing), opacity var(--uc-duration) var(--uc-easing), visibility var(--uc-duration) linear, background-color var(--uc-duration-tint) var(--uc-easing) !important;
 }
-#TabsToolbar:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein]):not(:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein] ~ .tabbrowser-tab[fadein])):not(:has(#pinned-tabs-container > .tabbrowser-tab, tab-group)) {
+:root:not([uc-always-show-tabs])
+  #TabsToolbar:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein]):not(:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein] ~ .tabbrowser-tab[fadein])):not(:has(#pinned-tabs-container > .tabbrowser-tab, tab-group)) {
   max-height: 0 !important;
   min-height: 0 !important;
   padding-block: 0 !important;
-  opacity: 0;
+  opacity: 0 !important;
   visibility: hidden;
   pointer-events: none;
 }
@@ -213,7 +215,7 @@ panel :is(button, input, label, description) {
  * (opacity: 0). Neither display: none nor visibility: hidden, otherwise Firefox no longer opens the "Bookmark added" panel (Ctrl+D)
  * because that panel anchors on the star and refuses a hidden anchor. The identity icon (lock / permissions) is not hidden: it shows
  * nothing on a normal page but flags a granted permission (camera, location). */
-#page-action-buttons > :not(#star-button-box, #reader-mode-button) {
+#page-action-buttons > :not(#star-button-box, #reader-mode-button, #urlbar-zoom-button) {
   display: none !important;
 }
 #star-button-box {
@@ -244,6 +246,53 @@ panel :is(button, input, label, description) {
   list-style-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><g fill='none' stroke='%230a84ff' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='2' width='10' height='12' rx='2'/><path d='M5.6 6h4.8M5.6 8.5h4.8M5.6 11h2.6'/></g></svg>") !important;
 }
 
+/* Zoom badge (like Safari): Firefox's own "120 %" button, shown only while the page is not at its default zoom (Firefox keeps its
+ * "hidden" attribute); a click resets the zoom. A small pill at the right end of the field, left of Reload, or left of the Reader
+ * button (32 px circle at 40 px, plus a 4 px gap) when that one is shown. The pop-up control (#uc-zoom-indicator) still appears whenever the user changes the zoom. */
+#urlbar-zoom-button {
+  position: absolute !important;
+  inset-inline-end: 40px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 3 !important;
+  height: 20px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #f5f5f7 !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums !important;
+  align-items: center !important;
+  transition: background-color 0.12s ease;
+}
+#urlbar-zoom-button:not([hidden]) {
+  display: flex !important;
+}
+#urlbar-zoom-button:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+#urlbar-zoom-button:hover:active {
+  background: rgba(255, 255, 255, 0.32) !important;
+}
+#urlbar-zoom-button > label {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#page-action-buttons:has(> #reader-mode-button:not([hidden])) > #urlbar-zoom-button {
+  inset-inline-end: 76px !important;
+}
+:root[uc-light] #urlbar-zoom-button {
+  background: rgba(0, 0, 0, 0.08) !important;
+  color: #1d1d1f !important;
+}
+:root[uc-light] #urlbar-zoom-button:hover {
+  background: rgba(0, 0, 0, 0.14) !important;
+}
+
 /* No shield: Firefox has two, depending on the "trust" feature (#trust-icon-container and #tracking-protection-icon-container); both
  * are hidden (redundant). Firefox clips whatever overflows the inner container (overflow: clip);
  * that clipping stays lifted (.urlbar-input-container: the element has no id), as when the shield hung out of it. */
@@ -256,9 +305,8 @@ panel :is(button, input, label, description) {
 }
 
 /* Shorter address bar, centred on the WINDOW (like Safari). In the navigation bar it fills the free space between the left and right
- * buttons, so its centre depends on their widths. It is taken out of that flow (position: absolute, reference = #nav-bar, which covers
- * the whole window) and centred with auto margins (left/right 0 + fixed width): NO transform, because Firefox anchors the suggestions
- * panel on the bar and a transform shifted it. top/bottom 0: the bar takes the row height and centres its field. */
+ * buttons, so its centre depends on their widths. Absolute positioning centres the default field on #nav-bar and lets the bar grow
+ * around it. Avoid a transform because Firefox anchors the suggestions panel on the bar. */
 /* Address bar WIDTH: the single place to change (the height is never touched). clamp(minimum, share of the window, maximum). The
  * Reload button below reuses it. */
 :root {
@@ -278,11 +326,23 @@ panel :is(button, input, label, description) {
   initial-value: 400px;
 }
 :root {
+  --uc-toolbar-edge-inset: 8px;
   --uc-bar-bottom: 7px; /* space under the tab strip (normal mode), between it and the page */
   --urlbar-height: 36px !important; /* address field = height of the tab strip (36 px); !important: Firefox sets its value (32 px) in an author-origin rule */
   --uc-bar-extra: 6px; /* height added to the top bar (40 -> 46 px); the field stays centred in it */
-  --uc-ux: calc(50% - var(--uc-urlbar-width) / 2);
-  --uc-uw: var(--uc-urlbar-width);
+  /* Add space for the leading indicator, growing toward it first. Use the
+   * opposite side for any remaining growth that fits between the toolbars. */
+  --uc-address-side-space: calc((var(--uc-address-toolbar-width, 100vw) - var(--uc-urlbar-width)) / 2);
+  --uc-address-left-space: max(0px, calc(var(--uc-address-side-space) - var(--uc-address-left-limit, 0px)));
+  --uc-address-right-space: max(0px, calc(var(--uc-address-side-space) - var(--uc-address-right-limit, 0px)));
+  --uc-address-room: calc(var(--uc-address-left-space) + var(--uc-address-right-space));
+  --uc-address-growth: min(var(--uc-address-extra, 0px), var(--uc-address-room));
+  --uc-address-grow-left: min(var(--uc-address-growth), var(--uc-address-left-space));
+  --uc-ux: calc(50% - var(--uc-urlbar-width) / 2 - var(--uc-address-grow-left));
+  --uc-uw: calc(var(--uc-urlbar-width) + var(--uc-address-growth));
+}
+:root:dir(rtl) {
+  --uc-address-grow-left: max(0px, calc(var(--uc-address-growth) - var(--uc-address-right-space)));
 }
 :root[uc-anim] {
   transition: --uc-ux var(--uc-duration-layout) var(--uc-easing), --uc-uw var(--uc-duration-layout) var(--uc-easing) !important;
@@ -363,9 +423,7 @@ panel :is(button, input, label, description) {
   list-style-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><path fill='%23fbfbfe' d='M7.25 2.5h1.5v4.75h4.75v1.5H8.75v4.75h-1.5V8.75H2.5v-1.5h4.75z'/></svg>") !important;
 }
 
-/* Reload button at the right end of the address bar, like Safari. Firefox has none there: its button (#stop-reload-button, reload /
- * stop while loading) is kept and positioned over the bar. The bar is centred on the window: its right edge is at 50% + (width / 2) of
- * the navigation bar's edge. The width comes from --uc-urlbar-width, defined above: nothing else to change. */
+/* Keep Firefox's Reload/Stop button anchored to the right edge of the address bar. */
 #stop-reload-button {
   position: absolute !important;
   left: calc(var(--uc-ux) + var(--uc-uw) - 34px) !important; /* 32 px button (28 px hover circle + 2 px margin on each side): -34 px = circle 4 px from the bar's right edge */
@@ -512,15 +570,36 @@ panel :is(button, input, label, description) {
   align-self: center;
   -moz-window-dragging: no-drag;
 }
-#nav-bar #back-button {
+#nav-bar #back-button:not([uc-left-history]) {
   border-inline-start: 1px solid var(--uc-control-edge) !important;
   border-radius: 18px 0 0 18px !important;
 }
-#nav-bar #forward-button {
+#nav-bar #forward-button:not([uc-left-history]) {
   border-inline-end: 1px solid var(--uc-control-edge) !important;
   border-radius: 0 18px 18px 0 !important;
 }
-#nav-bar :is(#back-button, #forward-button) > .toolbarbutton-icon {
+/* Keep the left icons and history controls in two distinct capsules. */
+#nav-bar-customization-target > [uc-left-icon-widget] {
+  order: -1 !important;
+}
+#nav-bar[uc-left-capsule] :is(#back-button, #forward-button)[uc-left-history]:not([uc-left-history="end"]) {
+  margin-inline-start: 11px !important;
+}
+#nav-bar [uc-left-history="single"] {
+  border-inline: 1px solid var(--uc-control-edge) !important;
+  border-radius: 999px !important;
+}
+#nav-bar [uc-left-history="start"] {
+  border-inline-start: 1px solid var(--uc-control-edge) !important;
+  border-start-start-radius: 999px !important;
+  border-end-start-radius: 999px !important;
+}
+#nav-bar [uc-left-history="end"] {
+  border-inline-end: 1px solid var(--uc-control-edge) !important;
+  border-start-end-radius: 999px !important;
+  border-end-end-radius: 999px !important;
+}
+#nav-bar :is(#back-button, #forward-button):not([uc-capsule-button]) > .toolbarbutton-icon {
   border-radius: 50% !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -533,40 +612,47 @@ panel :is(button, input, label, description) {
   opacity: 0.4 !important;
 }
 /* Hover lights the complete capsule, including its disabled half. */
-#nav-bar:has(:is(#back-button, #forward-button):not([disabled]):hover) :is(#back-button, #forward-button) {
+#nav-bar:has(:is(#back-button, #forward-button):not([disabled], [uc-capsule-button]):hover) :is(#back-button, #forward-button):not([uc-capsule-button]) {
   background-color: color-mix(in srgb, var(--uc-panel-text) 14%, transparent) !important;
 }
-#nav-bar :is(#new-tab-button, #PanelUI-menu-button, #unified-extensions-button, #downloads-button) {
-  position: relative;
+/* The two toolbar groups use the same surface without reparenting any buttons. */
+#nav-bar:is([uc-left-capsule], [uc-right-capsule]) {
+  isolation: isolate;
 }
-/* The capsule below owns hover/open feedback. Firefox otherwise paints a second
- * square surface on the icon or badge stack, overlapping our circular surface. */
-#nav-bar :is(#new-tab-button, #PanelUI-menu-button, #unified-extensions-button, #downloads-button) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-/* Draw behind the icon, so the light-mode SVG inversion cannot invert its surface. */
-#nav-bar :is(#new-tab-button, #PanelUI-menu-button, #unified-extensions-button, #downloads-button)::before {
+#nav-bar[uc-right-capsule]::before,
+#nav-bar[uc-left-capsule]::after {
   content: "";
   position: absolute;
-  top: calc(50% - 16px);
-  left: calc(50% - 16px);
-  width: 32px;
-  height: 32px;
+  inset-block-start: 50%;
+  height: 36px;
+  translate: 0 -50%;
+  z-index: -1;
   pointer-events: none;
-  background-color: var(--uc-control) !important;
-  border-radius: 18px !important;
+  background-color: var(--uc-control);
+  border-radius: 999px;
   box-shadow: inset 0 0 0 1px var(--uc-control-edge);
-  transition: background-color var(--uc-duration) var(--uc-easing);
 }
-#nav-bar :is(#new-tab-button, #PanelUI-menu-button, #unified-extensions-button, #downloads-button):is(:hover, [open])::before {
-  background-color: color-mix(in srgb, var(--uc-panel-text) 14%, transparent) !important;
+/* With the window buttons on the left, align the menu capsule with the tab strip.
+ * The menu button already leaves 2px between the capsule and the window edge. */
+:root[uc-mac-left] #nav-bar[uc-right-capsule] {
+  padding-inline-end: calc(var(--uc-toolbar-edge-inset) - 2px) !important;
 }
-/* Firefox pads the menu button 2px at the start and 8px at the end in all
- * densities: its icon centre is 3px before the button centre. */
-#nav-bar #PanelUI-menu-button::before {
-  left: auto;
-  inset-inline-start: calc(50% - 19px);
+#nav-bar[uc-right-capsule]::before {
+  left: calc(var(--uc-right-capsule-left) - 2px);
+  right: calc(var(--uc-right-capsule-right) - 2px);
+}
+#nav-bar[uc-left-capsule]::after {
+  left: calc(var(--uc-left-capsule-left) - 2px);
+  right: calc(var(--uc-left-capsule-right) - 2px);
+}
+/* Firefox still owns hover, press, open, badges and keyboard feedback. */
+#nav-bar [uc-capsule-button] > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  border-radius: 999px !important;
+}
+/* Keep the navigation buttons' size while replacing their separate surface. */
+#nav-bar :is(#back-button, #forward-button)[uc-capsule-button] {
+  background-color: transparent !important;
+  border-color: transparent !important;
 }
 
 /* Address drop-down, like Safari: a FLOATING panel, rounded, translucent and blurred, detached from the bar. Firefox paints the open
@@ -574,6 +660,9 @@ panel :is(button, input, label, description) {
  * .urlbarView-background (the panel's background, a separate element) comes up under it; a clip-path trims them at the join. The bar gets
  * its exact capsule back (inset 0, round corners, resting hairline) and the panel starts below it, with all its corners rounded, no
  * trimming, a translucent dark veil, a blur of the content behind (backdrop-filter) and a light hairline. */
+#urlbar[popover-open] {
+  --uc-address-popover-growth: var(--urlbar-input-growth-open-inline, 0px);
+}
 #urlbar[popover-open] > .urlbar-background {
   inset: 0 !important;
   clip-path: none !important; /* Firefox trims the bottom 24 px of the bar here (join with the panel) */
@@ -666,7 +755,6 @@ panel :is(button, input, label, description) {
 panel,
 menupopup {
   --panel-background-color: var(--uc-panel) !important;
-  --panel-color: var(--uc-panel-text) !important;
   --panel-text-color: var(--uc-panel-text) !important;
   --panel-border-radius: 22px !important; /* Safari's corners on macOS 26, rounder than the previous 16 px */
   --panel-border-color: var(--uc-panel-border) !important;
@@ -711,7 +799,6 @@ menupopup {
   color: var(--uc-panel-muted) !important;
 }
 panel {
-  --input-text-background-color: var(--uc-panel-field) !important;
   --panel-box-shadow: 0 16px 24px -12px rgba(0, 0, 0, 0.5) !important;
   --panel-box-shadow-margin: 20px !important;
 }
@@ -743,7 +830,8 @@ findbar {
 }
 
 /* Zoom control (Ctrl+ / Ctrl- / Ctrl+0): Safari-style pill at the top centre of the page, created by
- * safari-theme.uc.js. Hidden by default; fades in on FullZoomChange, stays while hovered, out ~0.9 s later.
+ * safari-theme.uc.js and moved into the selected tab's .browserContainer (there is one per tab). Hidden by default; fades in when the
+ * user changes the zoom (not on a tab switch or a site's saved zoom), stays while hovered, out ~0.9 s later.
  * Contains clickable − and + buttons that zoom the current tab. */
 #uc-zoom-indicator {
   position: absolute !important;
@@ -915,7 +1003,7 @@ findbar {
 
 /* ===== COMPACT MODE (the "Compact mode" switch of the Options panel in the top bar): tabs and address field on ONE row, like Safari's "Compact" layout. The
  * choice is stored in the extensions.uc.compact preference; safari-theme.uc.js sets the uc-compact attribute on the root (preference
- * true), uc-multi (two tabs or more: with a single tab the tab row is hidden anyway and nothing changes) and measures --uc-left
+ * true), uc-multi (the tab row is visible) and measures --uc-left
  * (right edge of the "forward" button) and --uc-right (width of the right-hand buttons). Layout: [Compact mode, back, forward]
  * [address field] [tabs] [right-hand buttons]. The tab row is laid OVER the navigation bar (position: absolute, same 40 px height);
  * horizontal tabs only. ===== */
@@ -966,7 +1054,7 @@ findbar {
 :root[uc-anim][uc-multi]:not([uc-compact][uc-multi]:has(#tabbrowser-tabs[orient="horizontal"])) #TabsToolbar {
   animation: uc-tabs-normal var(--uc-duration-layout) var(--uc-easing) both;
 }
-/* Back to a single tab: the row disappears at once (otherwise it reappeared as a second row while collapsing). */
+/* When leaving compact mode with a hidden tab row, prevent it from briefly reappearing while collapsing. */
 :root[uc-anim]:not([uc-multi]) #TabsToolbar {
   opacity: 0 !important;
   transition: none !important;
@@ -1072,6 +1160,17 @@ findbar {
 #nav-bar .titlebar-buttonbox {
   align-items: center;
 }
+/* Match the neighboring toolbar capsule in Windows button mode. */
+:root:not([uc-mac-buttons]) #nav-bar > .titlebar-buttonbox-container {
+  margin-inline-start: 9px;
+}
+:root:not([uc-mac-buttons]) #nav-bar .titlebar-buttonbox {
+  height: 36px !important;
+  align-self: center !important;
+  background-color: var(--uc-control);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--uc-control-edge);
+}
 #nav-bar .titlebar-button {
   flex: none !important;
   width: 30px !important;
@@ -1083,6 +1182,11 @@ findbar {
   appearance: none !important;
   background-color: transparent !important;
   position: relative;
+}
+/* Match the adjacent 32px hover circles and their 2px capsule inset. */
+:root:not([uc-mac-buttons]) #nav-bar .titlebar-button {
+  width: 32px !important;
+  height: 32px !important;
 }
 #nav-bar .titlebar-button:hover {
   background-color: rgba(255, 255, 255, 0.16) !important;
@@ -1144,6 +1248,9 @@ findbar {
 :root[uc-mac-buttons] #nav-bar#nav-bar .titlebar-min { order: 2; background-color: #febc2e !important; }
 :root[uc-mac-buttons] #nav-bar#nav-bar .titlebar-max,
 :root[uc-mac-buttons] #nav-bar#nav-bar .titlebar-restore { order: 3; background-color: #28c840 !important; }
+/* Reverse the outer controls when the macOS buttons are on the right. */
+:root[uc-mac-buttons]:not([uc-mac-left]) #nav-bar#nav-bar :is(.titlebar-max, .titlebar-restore) { order: 1; }
+:root[uc-mac-buttons]:not([uc-mac-left]) #nav-bar#nav-bar .titlebar-close { order: 3; }
 :root[uc-mac-buttons]:-moz-window-inactive #nav-bar#nav-bar .titlebar-button {
   background-color: rgba(128, 132, 140, 0.45) !important;
 }
@@ -1177,7 +1284,8 @@ findbar {
 }
 #urlbar[uc-centered] #identity-box {
   position: absolute;
-  inset-inline-start: 4px; /* globe ALWAYS on the left, like Reload is on the right: 28 px circle 4 px from the edge */
+  /* Stay 4px from the capsule even when the input container grows for the popover. */
+  inset-inline-start: calc(4px + var(--uc-address-popover-growth, 0px));
   top: 50%;
   transform: translateY(-50%);
   z-index: 3; /* the input field comes after it in the DOM: without this it covers it and the click never reaches the button */
@@ -1247,15 +1355,42 @@ findbar {
 }
 /* Identical text bounds with or without the page icon; native search-mode chips
  * and extension identity labels stay in the flow and retain their own layout. */
+#urlbar {
+  --uc-address-text-inset: calc(var(--uc-address-inset, 40px) + var(--uc-address-popover-growth, 0px));
+}
 #urlbar:not([searchmode]):not(:has(#identity-box.extensionPage)) .urlbar-input-box {
   position: absolute !important;
-  inset: 0 var(--uc-address-inset, 40px) !important;
+  inset: 0 var(--uc-address-text-inset) !important;
   margin: 0 !important;
+}
+:root:not([customizing], [uc-compact][uc-multi]:has(#tabbrowser-tabs[orient="horizontal"])) {
+  /* The text starts after a wide indicator and the outer bar provides the
+   * extra space that the indicator takes beyond the usual inset. */
+  #urlbar[uc-address-expanded] .urlbar-input-box {
+    position: absolute !important;
+    inset-block: 0 !important;
+    inset-inline: calc(var(--uc-address-leading-inset) + var(--uc-address-popover-growth, 0px)) var(--uc-address-text-inset) !important;
+    margin: 0 !important;
+  }
+  #urlbar[uc-address-expanded] .urlbar-go-button {
+    margin-inline-start: auto;
+  }
+  /* Let Firefox truncate a long extension label in a narrow window. */
+  #identity-box.extensionPage #identity-icon-label {
+    max-inline-size: max(0px, calc(var(--uc-address-room) + var(--uc-address-inset, 40px) - var(--uc-address-label-overhead, 0px)));
+  }
 }
 /* The same symmetric slots at rest, on focus and while typing. Reader reserves
  * its extra slot on both sides, keeping the domain centred without overlap. */
 #urlbar:has(#reader-mode-button:not([hidden])) {
   --uc-address-inset: 72px;
+}
+/* The zoom badge reserves its own slot (about 56 px) the same way. */
+#urlbar:has(#urlbar-zoom-button:not([hidden])) {
+  --uc-address-inset: 96px;
+}
+#urlbar:has(#urlbar-zoom-button:not([hidden])):has(#reader-mode-button:not([hidden])) {
+  --uc-address-inset: 132px;
 }
 #urlbar > .urlbar-background {
   inset: 0 !important;

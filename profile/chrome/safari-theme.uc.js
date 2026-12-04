@@ -282,6 +282,12 @@
         pt: "Opções", nl: "Opties", pl: "Opcje", ru: "Параметры", ja: "オプション",
         ko: "옵션", zh: "选项", ar: "خيارات", tr: "Seçenekler", sv: "Alternativ",
       },
+      "always-show-tabs": {
+        fr: "Toujours afficher les onglets", en: "Always show tabs", de: "Tabs immer anzeigen", es: "Mostrar siempre las pestañas",
+        it: "Mostra sempre le schede", pt: "Mostrar sempre os separadores", nl: "Tabbladen altijd tonen", pl: "Zawsze pokazuj karty",
+        ru: "Всегда показывать вкладки", ja: "タブを常に表示", ko: "항상 탭 표시", zh: "始终显示标签页",
+        ar: "إظهار الألسنة دائمًا", tr: "Sekmeleri her zaman göster", sv: "Visa alltid flikar",
+      },
       "mac-buttons": {
         fr: "Boutons de fenêtre macOS", en: "macOS window buttons", de: "Fensterknöpfe im macOS-Stil", es: "Botones de ventana de macOS",
         it: "Pulsanti finestra macOS", pt: "Botões de janela do macOS", nl: "macOS-vensterknoppen", pl: "Przyciski okna w stylu macOS",
@@ -315,7 +321,7 @@
       },
     };
     const localised = (key) => TRANSLATIONS[key][LANG] || TRANSLATIONS[key].en;
-    Services.__ucStrings = Object.fromEntries(["compact", "options", "mac-buttons", "position", "left", "right"].map((key) => [key, localised(key)]));
+    Services.__ucStrings = Object.fromEntries(["compact", "options", "always-show-tabs", "mac-buttons", "position", "left", "right"].map((key) => [key, localised(key)]));
     const root = document.documentElement;
     root.style.setProperty("--uc-label-address-bar", JSON.stringify(localised("address-bar")));
     root.style.setProperty("--uc-label-private", JSON.stringify(localised("private-browsing")));
@@ -331,18 +337,14 @@
 (() => {
   try {
     const PREF_KEY = "extensions.uc.compact";
+    const ALWAYS_SHOW_TABS_PREF = "extensions.uc.alwaysShowTabs";
     const ID = "uc-compact-button";
     const PANEL_ID = "uc-options-panel";
     const MAC_PREF = "extensions.uc.macButtons"; // macOS-style window buttons (red / yellow / green)
     const SIDE_PREF = "extensions.uc.macButtonsSide"; // "left" (default) or "right", only used with the macOS style
     const root = document.documentElement;
-    const isActive = () => {
-      try {
-        return Services.prefs.getBoolPref(PREF_KEY, false);
-      } catch (e) {
-        return false;
-      }
-    };
+    const isActive = () => Services.prefs.getBoolPref(PREF_KEY, false);
+    const alwaysShowTabs = () => Services.prefs.getBoolPref(ALWAYS_SHOW_TABS_PREF, false);
     const macOn = () => Services.prefs.getBoolPref(MAC_PREF, false);
     const macSide = () => (Services.prefs.getStringPref(SIDE_PREF, "left") === "right" ? "right" : "left");
     if (!Services.__ucCompactButton) {
@@ -384,6 +386,7 @@
               return toggle;
             };
             const compactSwitch = switchRow(strings.compact || "Compact mode", PREF_KEY);
+            const tabsSwitch = switchRow(strings["always-show-tabs"] || "Always show tabs", ALWAYS_SHOW_TABS_PREF);
             const macSwitch = switchRow(strings["mac-buttons"] || "macOS window buttons", MAC_PREF);
             const sideRow = make("div", "uc-option uc-side");
             const sideText = make("span", "");
@@ -403,6 +406,7 @@
             list.appendChild(sideRow);
             const sync = () => {
               compactSwitch.checked = isActive();
+              tabsSwitch.checked = alwaysShowTabs();
               macSwitch.checked = macOn();
               panel.toggleAttribute("uc-mac", macOn());
               for (const [side, b] of sides) {
@@ -476,7 +480,7 @@
       setTimeout(measure, 150);
       setTimeout(measure, 600);
     };
-    // EFFECTIVE compact layout: preference true, two tabs or more, horizontal tabs (see userChrome.css).
+    // Effective compact layout: preference on and the horizontal tab strip visible.
     const isEffective = () =>
       root.hasAttribute("uc-compact") && root.hasAttribute("uc-multi") && gBrowser.tabContainer.getAttribute("orient") === "horizontal";
     let animTimer = null;
@@ -532,23 +536,19 @@
     applyButtons();
     new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["customizing"] });
 
-        // "uc-multi" = the tab row is shown: two tabs or more, or a pinned tab, or a tab group (even a single tab in it). This is the same
-    // condition as the one that hides the row in userChrome.css; with a lone grouped tab the row used to be shown while the compact
-    // layout was off.
+    // Compact layout follows the same visibility rules as the CSS collapse.
     const countTabs = (excluded) => {
+      const always = alwaysShowTabs();
+      root.toggleAttribute("uc-always-show-tabs", always);
       const tabs = gBrowser.visibleTabs.filter((t) => !t.closing && t !== excluded);
-      const shown = tabs.length > 1 || tabs.some((t) => t.pinned) || gBrowser.tabGroups.length > 0;
-      if (shown === root.hasAttribute("uc-multi")) {
-        return;
+      const shown = always || tabs.length > 1 || tabs.some((t) => t.pinned) || gBrowser.tabGroups.length > 0;
+      if (shown !== root.hasAttribute("uc-multi")) {
+        change(() => root.toggleAttribute("uc-multi", shown));
       }
-      change(() => {
-        if (shown) {
-          root.setAttribute("uc-multi", "");
-        } else {
-          root.removeAttribute("uc-multi");
-        }
-      });
     };
+    const tabsWatcher = { observe: () => countTabs() };
+    Services.prefs.addObserver(ALWAYS_SHOW_TABS_PREF, tabsWatcher);
+    window.addEventListener("unload", () => Services.prefs.removeObserver(ALWAYS_SHOW_TABS_PREF, tabsWatcher), { once: true });
     for (const ev of ["TabOpen", "TabClose", "TabPinned", "TabUnpinned", "TabHide", "TabShow", "TabGroupCreate", "TabGroupRemoved", "TabGrouped", "TabUngrouped"]) {
       gBrowser.tabContainer.addEventListener(ev, (e) => {
         countTabs(e.type === "TabClose" ? e.target : null); // the closing tab is still there: leave it out
@@ -589,8 +589,7 @@
 (() => {
   try {
     if (CustomizableUI.getPlacementOfWidget("new-tab-button")?.area !== "nav-bar") {
-      // (extensions.uc.nouvelOngletDeplace: the flag's former name, kept so that existing installs do not move the button again)
-      if (!Services.prefs.getBoolPref("extensions.uc.newTabMoved", false) && !Services.prefs.getBoolPref("extensions.uc.nouvelOngletDeplace", false)) {
+      if (!Services.prefs.getBoolPref("extensions.uc.newTabMoved", false)) {
         CustomizableUI.addWidgetToArea("new-tab-button", "nav-bar");
         Services.prefs.setBoolPref("extensions.uc.newTabMoved", true);
       }
@@ -600,18 +599,199 @@
   }
 })();
 
-// ---- Clean-up: a short-lived version of this script placed Firefox's "Share" button in the bar; take it out once and forget it ----
+// ---- Shared surfaces behind the toolbar's two end groups ----
 (() => {
   try {
-    if (Services.prefs.getBoolPref("extensions.uc.shareMoved", false)) {
-      CustomizableUI.removeWidgetFromArea("share-tab-button");
-      Services.prefs.clearUserPref("extensions.uc.shareMoved");
+    const nav = document.getElementById("nav-bar");
+    const area = document.getElementById("nav-bar-customization-target");
+    if (!nav || !area || nav.hasAttribute("uc-toolbar-capsules-ready")) return;
+    nav.setAttribute("uc-toolbar-capsules-ready", "");
+
+    const root = document.documentElement;
+    const address = window.gURLBar;
+    const addressInput = address?.inputField?.closest(".urlbar-input-box");
+    const addressContents = addressInput?.parentElement;
+    const buttonMarker = "uc-capsule-button";
+    let marked = new Set();
+    let frame = null;
+
+    const visibleRect = (element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width && rect.height && getComputedStyle(element).visibility === "visible" ? rect : null;
+    };
+    const leadingAddressItems = () => {
+      const items = Array.from(addressContents?.children ?? []);
+      return items.slice(0, items.indexOf(addressInput));
+    };
+    const measureAddress = (widgets, navLeft, navRight) => {
+      if (!addressContents) return;
+      // Firefox expands the input container when opening suggestions. The
+      // capsule itself stays put and defines the space available for text.
+      const capsule = address.getBoundingClientRect();
+      const rtl = getComputedStyle(addressContents).direction === "rtl";
+      const inset = parseFloat(getComputedStyle(address).getPropertyValue("--uc-address-inset")) || 40;
+      let occupied = 0;
+      for (const item of leadingAddressItems()) {
+        const rect = visibleRect(item);
+        if (!rect || getComputedStyle(item).position === "fixed") continue;
+        occupied = Math.max(occupied, rtl ? capsule.right - rect.left : rect.right - capsule.left);
+      }
+      const indicatorGap = 6;
+      const leadingInset = Math.ceil(occupied + indicatorGap);
+      const extra = Math.max(0, leadingInset - inset);
+      const label = addressContents.querySelector("#identity-box.extensionPage #identity-icon-label");
+      address.toggleAttribute("uc-address-expanded", extra > 0);
+      root.style.setProperty("--uc-address-extra", `${extra}px`);
+      if (extra) address.style.setProperty("--uc-address-leading-inset", `${leadingInset}px`);
+      if (label) {
+        const overhead = Math.ceil(occupied + indicatorGap - label.getBoundingClientRect().width);
+        address.style.setProperty("--uc-address-label-overhead", `${overhead}px`);
+      }
+      if (!extra && !label) return;
+
+      // Measure the free space around the address, including native controls
+      // outside the customization target, so growth keeps them clickable.
+      const middle = (navLeft + navRight) / 2;
+      let left = navLeft;
+      let right = navRight;
+      for (const widget of widgets) {
+        const rect = visibleRect(widget);
+        if (!rect || widget.localName === "toolbarspring" || getComputedStyle(widget).position === "absolute") continue;
+        if (rect.left < middle) {
+          left = Math.max(left, rect.right);
+        } else {
+          right = Math.min(right, rect.left);
+        }
+      }
+      root.style.setProperty("--uc-address-toolbar-width", `${nav.clientWidth}px`);
+      root.style.setProperty("--uc-address-left-limit", `${left - navLeft + 8}px`);
+      root.style.setProperty("--uc-address-right-limit", `${navRight - right + 8}px`);
+    };
+    const measure = () => {
+      frame = null;
+      const buttons = new Set();
+      const widgets = Array.from(area.children);
+      // Only the controls outside the address and its flexible spaces join the
+      // capsules. Native menu and overflow controls sit outside the widget area.
+      const separatesGroups = (node) =>
+        node.id === "urlbar-container" || (node.localName === "toolbarspring" && visibleRect(node));
+      const firstSplit = widgets.findIndex(separatesGroups);
+      const lastSplit = widgets.findLastIndex(separatesGroups);
+      const customizing = root.hasAttribute("customizing");
+      const leading = firstSplit < 0 || customizing ? [] : widgets.slice(0, firstSplit);
+      const isHistoryButton = (widget) => widget.id === "back-button" || widget.id === "forward-button";
+      const history = leading.filter((widget) => isHistoryButton(widget) && visibleRect(widget));
+      const icons = leading.filter((widget) => !isHistoryButton(widget));
+      // Keep the history pair beside the icons even when a widget is dropped
+      // between its arrows. Firefox retains the saved customization order.
+      for (const widget of widgets) {
+        widget.toggleAttribute("uc-left-icon-widget", history.length > 0 && icons.includes(widget));
+        const index = history.indexOf(widget);
+        if (index < 0) {
+          widget.removeAttribute("uc-left-history");
+        } else {
+          widget.setAttribute("uc-left-history", history.length === 1 ? "single" : index === 0 ? "start" : "end");
+        }
+      }
+      const native = Array.from(nav.children);
+      const areaIndex = native.indexOf(area);
+      const groups = {
+        left: native.slice(0, areaIndex).concat(icons),
+        right: widgets.slice(lastSplit + 1).concat(native.slice(areaIndex + 1)),
+      };
+      const navLeft = nav.getBoundingClientRect().left + nav.clientLeft;
+      const navRight = navLeft + nav.clientWidth;
+      measureAddress(widgets.concat(native.filter((node) => node !== area)), navLeft, navRight);
+      for (const [side, candidates] of Object.entries(groups)) {
+        let left = Infinity;
+        let right = -Infinity;
+        for (const widget of customizing ? [] : candidates) {
+          if (getComputedStyle(widget).position === "absolute") continue;
+          let controls;
+          if (widget.localName === "toolbarbutton") {
+            controls = [widget];
+          } else if (widget.localName === "toolbaritem") {
+            controls = widget.querySelectorAll("toolbarbutton");
+          } else {
+            continue;
+          }
+          for (const button of controls) {
+            const rect = visibleRect(button);
+            if (!rect) continue;
+            const style = getComputedStyle(button);
+            left = Math.min(left, rect.left + (parseFloat(style.paddingLeft) || 0));
+            right = Math.max(right, rect.right - (parseFloat(style.paddingRight) || 0));
+            buttons.add(button);
+          }
+        }
+        const visible = right > left;
+        if (visible) {
+          nav.style.setProperty(`--uc-${side}-capsule-left`, `${left - navLeft}px`);
+          nav.style.setProperty(`--uc-${side}-capsule-right`, `${navRight - right}px`);
+        }
+        nav.toggleAttribute(`uc-${side}-capsule`, visible);
+      }
+
+      for (const button of marked) {
+        if (!buttons.has(button)) button.removeAttribute(buttonMarker);
+      }
+      for (const button of buttons) {
+        if (!marked.has(button)) button.setAttribute(buttonMarker, "");
+      }
+      marked = buttons;
+    };
+    const schedule = () => {
+      if (frame === null) frame = requestAnimationFrame(measure);
+    };
+
+    // Direct widget changes cover moves to/from the palette and overflow.
+    // Size changes also cover automatic visibility and flexible-space changes.
+    const sizes = new ResizeObserver(schedule);
+    const changes = new MutationObserver((records) => {
+      if (records.some((record) => record.type === "childList")) watch();
+      schedule();
+    });
+    function watch() {
+      sizes.disconnect();
+      changes.disconnect();
+      changes.observe(root, { attributes: true, attributeFilter: ["customizing", "uidensity"] });
+      if (addressContents) {
+        changes.observe(addressContents, { childList: true });
+        for (const item of leadingAddressItems()) sizes.observe(item);
+        // The Reader button and the zoom badge each change the reserved inset (--uc-address-inset) when they show or hide.
+        for (const id of ["#reader-mode-button", "#urlbar-zoom-button"]) {
+          const button = address.querySelector(id);
+          if (button) changes.observe(button, { attributes: true, attributeFilter: ["hidden"] });
+        }
+      }
+      for (const parent of [nav, area]) {
+        sizes.observe(parent);
+        changes.observe(parent, { childList: true });
+        for (const widget of parent.children) {
+          if (widget === area) continue;
+          sizes.observe(widget);
+          const hasControls = widget.localName === "toolbaritem" && widget.id !== "urlbar-container";
+          changes.observe(widget, { childList: hasControls, attributes: true, attributeFilter: ["hidden", "collapsed"] });
+          if (hasControls) {
+            for (const button of widget.querySelectorAll("toolbarbutton")) {
+              sizes.observe(button);
+              changes.observe(button, { attributes: true, attributeFilter: ["hidden", "collapsed"] });
+            }
+          }
+        }
+      }
     }
+    watch();
+    schedule();
+    window.addEventListener("unload", () => {
+      sizes.disconnect();
+      changes.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
+    }, { once: true });
   } catch (e) {
-    console.error("Share button (clean-up):", e);
+    console.error("toolbar capsules:", e);
   }
 })();
-
 
 // ---- Tab title faded by mistake ----
 // Firefox fades the end of a tab title (textoverflow attribute, mask-image in tabs.css) when the title container overflows; the
@@ -644,11 +824,9 @@
 })();
 
 // ---- Zoom control (Ctrl+ / Ctrl- / Ctrl+0): a Safari-style pill at the top centre of the page with
-// clickable − and + buttons that zoom the CURRENT tab. Appears on a zoom change, stays while hovered. ----
+// clickable − and + buttons that zoom the CURRENT tab. Appears when the user changes the zoom, stays while hovered. ----
 (() => {
   try {
-    const container = document.querySelector(".browserContainer");
-    if (!container) return;
     const pill = document.createElement("div");
     pill.id = "uc-zoom-indicator";
     const btnOut = document.createElement("button");
@@ -663,39 +841,52 @@
     btnIn.type = "button";
     btnIn.textContent = "+";
     btnIn.setAttribute("title", "Zoom in");
-    pill.appendChild(btnOut);
-    pill.appendChild(label);
-    pill.appendChild(btnIn);
-    container.appendChild(pill);
+    pill.append(btnOut, label, btnIn);
+    // Tooltips in Firefox's language: the labels of its own View > Zoom menu items (the English above if they cannot be read).
+    document.l10n?.formatMessages([{ id: "menu-view-full-zoom-reduce" }, { id: "menu-view-full-zoom-enlarge" }]).then((messages) => {
+      messages.forEach((message, i) => {
+        const text = message?.attributes?.find((attribute) => attribute.name === "label")?.value;
+        if (text) [btnOut, btnIn][i].setAttribute("title", text);
+      });
+    }, () => {});
+    // Every tab has its own .browserContainer: the pill moves into the selected tab's one before showing. Attached once to the first
+    // tab's container, it stayed invisible on every other tab and disappeared when that tab was closed.
+    const attach = () => {
+      const host = gBrowser.selectedBrowser?.closest(".browserContainer");
+      if (!host || pill.parentElement === host) return;
+      host.appendChild(pill);
+      void getComputedStyle(pill).opacity; // styled hidden first, so that showing it still fades in
+    };
+    attach();
     let hideTimer;
-    let lastTabSelect = 0;
+    // Time of the last zoom asked for by the user: zoom commands (keyboard shortcuts, View menu, app menu and toolbar zoom buttons),
+    // Ctrl + mouse wheel (DoZoomEnlarge / DoZoomReduce events) and the pill's own buttons. FullZoomChange also fires when switching to a
+    // tab with another zoom or opening a page at its site's saved zoom: those only update the label.
+    let lastRequest = 0;
+    const requested = () => {
+      lastRequest = Date.now();
+    };
     const setLabel = () => {
-      label.textContent = Math.round(window.ZoomManager.zoom * 100) + "%";
+      const percent = Math.round(window.ZoomManager.zoom * 100);
+      try {
+        label.textContent = gNavigatorBundle.getFormattedString("zoom-button.label", [percent]); // same text as Firefox's zoom badge
+      } catch (e) {
+        label.textContent = percent + "%";
+      }
     };
     setLabel();
     const show = () => {
-      // FullZoomChange also fires when switching to a tab with a different zoom: ignore those.
-      if (Date.now() - lastTabSelect < 300) return;
-      setLabel();
-      if (!pill.classList.contains("show")) {
-        pill.classList.add("show");
-      }
+      attach();
+      pill.classList.add("show");
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => { if (!pill.matches(":hover")) pill.classList.remove("show"); }, 900);
     };
     const zoomBy = (dir) => {
       const browser = gBrowser.selectedBrowser;
       if (!browser) return;
-      try {
-        if (typeof FullZoom !== "undefined" && FullZoom) {
-          if (dir > 0) FullZoom.enlarge(browser);
-          else FullZoom.reduce(browser);
-        } else {
-          browser.dispatchEvent(new CustomEvent(dir > 0 ? "DoZoomEnlarge" : "DoZoomReduce"));
-        }
-      } catch (e) {
-        console.error("zoom button:", e);
-      }
+      requested();
+      if (dir > 0) FullZoom.enlarge(browser);
+      else FullZoom.reduce(browser);
     };
     btnOut.addEventListener("click", (e) => { e.stopPropagation(); zoomBy(-1); });
     btnIn.addEventListener("click", (e) => { e.stopPropagation(); zoomBy(1); });
@@ -705,8 +896,16 @@
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => pill.classList.remove("show"), 300);
     });
-    gBrowser.tabContainer.addEventListener("TabSelect", () => { lastTabSelect = Date.now(); setLabel(); });
-    window.addEventListener("FullZoomChange", show);
+    window.addEventListener("command", (e) => {
+      if (/^cmd_fullZoom(Enlarge|Reduce|Reset)$/.test(e.target.id)) requested();
+    }, true);
+    window.addEventListener("DoZoomEnlarge", requested, true);
+    window.addEventListener("DoZoomReduce", requested, true);
+    gBrowser.tabContainer.addEventListener("TabSelect", setLabel);
+    window.addEventListener("FullZoomChange", () => {
+      setLabel();
+      if (Date.now() - lastRequest < 1000) show();
+    });
     window.addEventListener("unload", () => { clearTimeout(hideTimer); pill.remove(); }, { once: true });
   } catch (e) {
     console.error("zoom control:", e);
