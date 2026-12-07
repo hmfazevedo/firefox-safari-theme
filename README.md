@@ -1,6 +1,6 @@
 # Firefox, Safari style
 
-A theme that makes **Firefox 160 on Windows 11** (dark mode) look like Safari on macOS: a centred address bar that only shows
+A theme that makes **Firefox 161 on Windows 11** (dark mode) look like Safari on macOS: a centred address bar that only shows
 the domain, capsule tabs, rounded menus and panels, thin-line icons, open / close animations, a calm New Tab page, a bar tinted
 with the page's colour, a Reader button, optional macOS-style window buttons and an optional compact mode (tabs and address on
 a single row).
@@ -14,29 +14,35 @@ It is made of native Firefox mechanisms only, no extension:
 
 > This is an unofficial fan project. It is not affiliated with Apple or Mozilla. "Safari" is a trademark of Apple Inc.
 
-## New in v1.3.0
+## New in v1.4.0
 
-- Selected tabs follow the page tint; Back/Forward share a uniform capsule, even when Forward is disabled.
-- Stable address text bounds when focusing or typing, with space reserved for Reader.
-- Consistent Segoe UI typography and coordinated light/dark menus, panels and web dropdowns.
-- Shorter transitions, no extra animated toolbox height, and support for reduced motion.
-- A floating zoom indicator with working minus/plus buttons.
-- Fixed overlapping menu-button hover backgrounds and centred its icon inside the capsule.
+- The toolbar buttons at each end share one capsule; Back/Forward keeps its own pair.
+- A zoom badge in the address bar shows the page's zoom; a click resets it.
+- The floating zoom indicator now works on every tab, only appears when you change the zoom, and speaks Firefox's language.
+- New "Always show tabs" switch in the Options panel.
+- The address bar widens for long extension page labels; macOS buttons on the right read green, yellow, red.
 
-Screenshots use a demonstration webpage in an isolated Firefox 160 profile at 150% display scaling.
-The page content is a preview fixture; the browser controls are the actual theme.
+Real screenshots from an isolated Firefox 161 profile at 150% display scaling, on [mullvad.net](https://mullvad.net).
 
-![Dark appearance](docs/images/v1.3.0/dark.png)
-![Light palette on a coloured page](docs/images/v1.3.0/light.png)
-![Compact layout](docs/images/v1.3.0/compact.png)
+![Toolbar capsules on a blue page](docs/images/v1.4.0/toolbar.png)
 
-The zoom indicator after clicking its plus button:
+Zoom badge in the address bar and floating zoom indicator:
 
-![Working zoom controls at 120%](docs/images/v1.3.0/zoom.png)
+![Zoom at 120%](docs/images/v1.4.0/zoom.png)
+
+"Always show tabs": the tab row stays with a single tab (Options panel shown in French):
+
+![Always show tabs](docs/images/v1.4.0/always-show-tabs.png)
+
+macOS-style window buttons on the right:
+
+![macOS window buttons on the right](docs/images/v1.4.0/mac-buttons-right.png)
 
 ## Earlier screenshots
 
 The bars take the colour of the page, and the text turns dark on a light bar:
+
+![Light palette on a coloured page](docs/images/v1.3.0/light.png)
 
 ![Dark page, three tabs](docs/images/dark.png)
 ![Page with a coloured fixed header](docs/images/tinted.png)
@@ -61,8 +67,8 @@ The Reader button appears in the address bar on pages Firefox can show in Reader
 
 ## Requirements
 
-- **Firefox 160.** The current appearance, address geometry, navigation, panel colours, compact layout and zoom controls were
-  checked in an isolated profile. Versions 159 and 158 were checked previously.
+- **Firefox 161.** The theme's selectors, the zoom controls and the new toolbar look were checked in an isolated profile.
+  Versions 160, 159 and 158 were checked previously.
   Other versions may work, but Firefox renames interface elements from time to time; an element that stops matching simply keeps
   its normal look.
 - **Windows 11 with dark mode.** Colours and icons were tuned in dark mode at 150 % display scaling.
@@ -124,7 +130,8 @@ or delete `config.js` and `defaults\pref\config-prefs.js` from Firefox's folder,
 
 - **Options menu**: the button at the left of the toolbar (sliders icon; it can be moved or removed in "Customize Toolbar")
   opens a small panel. Its "Compact mode" switch puts tabs and address on one row, like Safari's "Compact" layout. The setting is the
-  preference `extensions.uc.compact`. A second switch turns the window buttons into macOS-style red / yellow / green circles, and
+  preference `extensions.uc.compact`. "Always show tabs" keeps the tab row even with a single tab (`extensions.uc.alwaysShowTabs`).
+  Another switch turns the window buttons into macOS-style red / yellow / green circles, and
   a "Position" control puts them on the left or the right (preferences `extensions.uc.macButtons` and `extensions.uc.macButtonsSide`).
 - **Address bar**: shows only the domain (`mail.google.com`) at rest. Click it, `Ctrl+L` or `F6` shows the full address;
   copy, reload and bookmark always use the full address.
