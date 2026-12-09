@@ -17,7 +17,6 @@ user_pref("browser.download.autohideButton", true);
 user_pref("browser.startup.preXulSkeletonUI", false);
 
 // Settings the rendering depends on and that Firefox does not set by itself (without them a new profile does not look the same):
-// the classic Firefox UI (the CSS targets that one), dark theme forced, dark toolbar.
-user_pref("browser.nova.enabled", false);
+// dark theme forced, dark toolbar.
 user_pref("ui.systemUsesDarkTheme", 1);
 user_pref("browser.theme.toolbar-theme", 0);

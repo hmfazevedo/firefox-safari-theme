@@ -1,6 +1,6 @@
 # Firefox, Safari style
 
-A theme that makes **Firefox 161 on Windows 11** (dark mode) look like Safari on macOS: a centred address bar that only shows
+A theme that makes **Firefox 162 on Windows 11** (dark mode) look like Safari on macOS: a centred address bar that only shows
 the domain, capsule tabs, rounded menus and panels, thin-line icons, open / close animations, a calm New Tab page, a bar tinted
 with the page's colour, a Reader button, optional macOS-style window buttons and an optional compact mode (tabs and address on
 a single row).
@@ -67,8 +67,8 @@ The Reader button appears in the address bar on pages Firefox can show in Reader
 
 ## Requirements
 
-- **Firefox 161.** The theme's selectors, the zoom controls and the new toolbar look were checked in an isolated profile.
-  Versions 160, 159 and 158 were checked previously.
+- **Firefox 162.** Firefox now locks its new interface ("Nova") on; the theme was adapted to it and checked in an isolated
+  profile. For Firefox 161 and earlier, use the [v1.4.0 release](https://github.com/hmfazevedo/firefox-safari-theme/releases/tag/v1.4.0).
   Other versions may work, but Firefox renames interface elements from time to time; an element that stops matching simply keeps
   its normal look.
 - **Windows 11 with dark mode.** Colours and icons were tuned in dark mode at 150 % display scaling.
@@ -113,7 +113,7 @@ Firefox.
 
 `user.js` is applied at every start, so it overrides the same settings in `about:preferences`. It sets:
 `toolkit.legacyUserProfileCustomizations.stylesheets` (loads the CSS), `browser.download.autohideButton`,
-`browser.startup.preXulSkeletonUI` (no startup mock-up), `browser.nova.enabled=false` (the CSS targets the classic Firefox UI),
+`browser.startup.preXulSkeletonUI` (no startup mock-up),
 `ui.systemUsesDarkTheme=1` and `browser.theme.toolbar-theme=0` (dark theme). Use `-SkipUserJs` if you manage these yourself.
 Your toolbar layout is never overwritten.
 

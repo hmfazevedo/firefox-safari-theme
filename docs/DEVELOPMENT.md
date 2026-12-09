@@ -29,6 +29,10 @@ The loader registers `safari-theme.manifest` (`content safari-theme ./`) so that
 ## Pitfalls
 
 - `userChrome.css` is a *user* sheet: `!important` is needed to beat Firefox's own CSS.
+- Firefox 162 locks `browser.nova.enabled` to `true`: the theme runs on the Nova interface. Nova paints `.tab-background` in two
+  layers (`background-clip: border-area, padding-box`), so a plain `background-color` with `background-image: none` only colours the
+  border: set `background-clip` too. Its tabs are smaller, it switches to compact density in small windows, it tints icons and
+  hovers lavender and derives button hovers from the accent colour (section at the end of `userChrome.css`).
 - A `data:` image does not get `context-fill`: SVG icons have their colour written inside (`%23fbfbfe`).
 - `display: none` or `visibility: hidden` on the bookmark star stops the "Add bookmark" panel from opening (Ctrl+D): make it
   transparent (`opacity: 0`) instead.
