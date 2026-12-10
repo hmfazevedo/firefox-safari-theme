@@ -1495,7 +1495,8 @@ findbar {
 /* The new "Nova" interface is locked on (browser.nova.enabled can no longer be set to false). The tab changes it needs are with the tab
  * rules above; here, the colours it changed are put back. light-dark(): the bar turns light on light pages. */
 /* Neutral white instead of Nova's lavender (icons, address text, hovers) and no grey ring around the resting address field. */
-#navigator-toolbox {
+#navigator-toolbox,
+findbar {
   --toolbarbutton-icon-fill: light-dark(#15141a, #fbfbfe) !important;
   --toolbarbutton-background-color-hover: color-mix(in srgb, light-dark(#15141a, #fbfbfe) 17%, transparent) !important;
   --toolbarbutton-background-color-active: color-mix(in srgb, light-dark(#15141a, #fbfbfe) 30%, transparent) !important;
@@ -1513,12 +1514,27 @@ findbar {
 #urlbar .urlbarView {
   --urlbarview-background-color-selected: light-dark(var(--uc-panel-selected), #2b2a33) !important;
 }
-/* Entries and buttons of the panels: grey hover. Nova derives it from the accent colour, which this file sets to Safari's blue. */
-panel {
-  --button-background-color-hover: color-mix(in srgb, var(--uc-panel-text) 13%, transparent) !important;
-  --button-background-color-ghost-hover: color-mix(in srgb, var(--uc-panel-text) 13%, transparent) !important;
-  --button-background-color-menu-hover: color-mix(in srgb, var(--uc-panel-text) 13%, transparent) !important;
-  --button-background-color-active: color-mix(in srgb, var(--uc-panel-text) 24%, transparent) !important;
-  --button-background-color-ghost-active: color-mix(in srgb, var(--uc-panel-text) 24%, transparent) !important;
-  --button-background-color-menu-active: color-mix(in srgb, var(--uc-panel-text) 24%, transparent) !important;
+/* Buttons everywhere (tab close button, panel entries...): grey hover. Nova derives it from the accent colour, which this file sets to Safari's blue. */
+:root {
+  --button-background-color-hover: color-mix(in srgb, currentColor 16%, transparent) !important;
+  --button-background-color-ghost-hover: color-mix(in srgb, currentColor 16%, transparent) !important;
+  --button-background-color-menu-hover: color-mix(in srgb, currentColor 16%, transparent) !important;
+  --button-background-color-active: color-mix(in srgb, currentColor 33%, transparent) !important;
+  --button-background-color-ghost-active: color-mix(in srgb, currentColor 33%, transparent) !important;
+  --button-background-color-menu-active: color-mix(in srgb, currentColor 33%, transparent) !important;
+}
+/* Tab close button: 24 px circle as before (Nova: 20 px, which also left it off-centre in the capsule). */
+#tabbrowser-tabs {
+  --tab-content-button-size: 24px !important;
+  --tab-content-button-padding: 6px !important;
+}
+/* Toolbar buttons: 32 px hover circles as before (Nova: 28 px). */
+:root {
+  --toolbarbutton-padding-inner: 8px !important;
+}
+/* Buttons of the address field (lock, star, Reader...): 32 px circles with no gap between them, as before (Nova: 30 px, 9.5 px corners, 2 px gaps). */
+#urlbar {
+  --urlbar-basic-component-size: 32px !important;
+  --urlbar-inner-border-radius: calc(var(--urlbar-border-radius) - 1px) !important;
+  --urlbar-component-gap: 0px !important;
 }
