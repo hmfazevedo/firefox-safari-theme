@@ -99,7 +99,7 @@ The script finds your default profile and Firefox folder by itself. Options:
 | `-SkipUserJs` | keep your own `user.js` |
 | `-DryRun` | show the actions only |
 | `-Force` | continue even if Firefox is running (not recommended) |
-| `-Uninstall` | remove the theme |
+| `-Uninstall` | remove the theme (runs `uninstall.ps1`) |
 
 Files replaced in your profile are saved in `<profile>\theme-backup\<date>\`.
 
@@ -120,11 +120,23 @@ Your toolbar layout is never overwritten.
 ## Uninstall
 
 ```powershell
-.\install.ps1 -Uninstall
+.\uninstall.ps1
 ```
 
-or delete `config.js` and `defaults\pref\config-prefs.js` from Firefox's folder, and the theme files from `<profile>\chrome\`
-(plus `user.js` if you do not want its settings).
+Quit Firefox first. It removes the theme files from your profile, resets the Firefox settings the theme had set (dark theme,
+etc.) and deletes the loader from Firefox's folder. Your bookmarks, passwords, extensions and history are not touched, and
+`prefs.js` is saved in `<profile>\theme-backup\` first. Run `.\install.ps1` again whenever you want the theme back.
+
+| Option | Effect |
+|---|---|
+| `-DryRun` | show the actions only |
+| `-ProfilePath <folder>` / `-FirefoxPath <folder>` | choose the profile / the Firefox installation |
+| `-SkipLoader` | do not touch the installation folder (no administrator prompt) |
+| `-KeepSettings` | leave `prefs.js` alone |
+| `-ResetToolbar` | also reset the toolbar layout to Firefox's default |
+| `-RemoveBackups` | also delete `<profile>\theme-backup` |
+
+`.\install.ps1 -Uninstall` runs the same script.
 
 ## Using it
 
@@ -136,7 +148,7 @@ or delete `config.js` and `defaults\pref\config-prefs.js` from Firefox's folder,
 - **Address bar**: shows only the domain (`mail.google.com`) at rest. Click it, `Ctrl+L` or `F6` shows the full address;
   copy, reload and bookmark always use the full address.
 - **Tinted bars**: the toolbar takes the colour of the page (its fixed header, otherwise its background), like Safari 26.
-- **Languages**: the visible strings of the theme (Options panel, Address bar, Private Browsing) follow Firefox's language.
+- **Languages**: the visible strings of the theme (Options panel, Address bar) follow Firefox's language.
   To add one, add its two-letter code in the `TRANSLATIONS` table of `safari-theme.uc.js`.
 - **Tuning**: spacing, durations and the address bar width are variables at the top of `userChrome.css` (`--uc-*`).
 

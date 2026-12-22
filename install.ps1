@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Installs (or removes) the Safari-style Firefox theme: after a Firefox update that broke it, on a new profile or on another PC.
+  Installs the Safari-style Firefox theme: after a Firefox update that broke it, on a new profile or on another PC.
 
 .DESCRIPTION
   1. Copies profile\chrome\* and profile\user.js into the Firefox profile. Files that get replaced are kept in
@@ -26,8 +26,8 @@
   Does not replace user.js (useful if you edited it by hand and want to keep it).
 
 .PARAMETER Uninstall
-  Removes the theme: the loader files from the installation folder and the theme files from the profile (your user.js is only
-  removed if it is identical to this repository's one).
+  Removes the theme: runs uninstall.ps1 (same folder) with the options that apply (-ProfilePath, -FirefoxPath, -SkipLoader,
+  -DryRun, -Force). Use uninstall.ps1 directly for its other options.
 
 .PARAMETER DryRun
   Shows what would be done, without copying anything.
@@ -49,11 +49,19 @@ param(
   [switch]$Uninstall,
   [switch]$DryRun,
   [switch]$Force,
-  [switch]$Elevated   # internal: elevated restart, only handles the installation folder
+  [switch]$Elevated   # internal: elevated restart, only installs the loader
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $LoaderFiles = @('config.js', 'defaults\pref\config-prefs.js')
+
+if ($Uninstall) {
+  $forward = @{}
+  foreach ($k in 'ProfilePath', 'FirefoxPath') { if ($PSBoundParameters.ContainsKey($k)) { $forward[$k] = $PSBoundParameters[$k] } }
+  foreach ($k in 'SkipLoader', 'DryRun', 'Force') { if ($PSBoundParameters.ContainsKey($k)) { $forward[$k] = $true } }
+  & (Join-Path $root 'uninstall.ps1') @forward
+  exit $LASTEXITCODE
+}
 
 function Find-Firefox {
   foreach ($key in 'HKLM:\SOFTWARE\Mozilla\Mozilla Firefox', 'HKLM:\SOFTWARE\WOW6432Node\Mozilla\Mozilla Firefox') {
@@ -82,15 +90,8 @@ function Install-Loader {
   }
 }
 
-function Remove-Loader {
-  foreach ($rel in $LoaderFiles) {
-    $dst = Join-Path $FirefoxPath $rel
-    if (Test-Path $dst) { Remove-Item $dst -Force; Write-Host "  removed: $dst" }
-  }
-}
-
 if ($Elevated) {
-  if ($Uninstall) { Remove-Loader } else { Install-Loader }
+  Install-Loader
   Start-Sleep -Seconds 2
   exit 0
 }
@@ -165,28 +166,6 @@ function Invoke-Elevated([string]$extra) {
     Write-Warning "elevation refused or failed: $($_.Exception.Message)"   # the check below then reports what is missing
   }
   return $true
-}
-
-if ($Uninstall) {
-  Write-Host "`n1/2  Theme files in the profile"
-  foreach ($name in (Get-ChildItem (Join-Path $root 'profile\chrome') -File).Name) {
-    $f = Join-Path $ProfilePath "chrome\$name"
-    if (Test-Path $f) {
-      if ($DryRun) { Write-Host "  [dry run] would remove $f" } else { Remove-Item $f -Force; Write-Host "  removed: $f" }
-    }
-  }
-  $uj = Join-Path $ProfilePath 'user.js'
-  if ((Test-Path $uj) -and ((Get-FileHash $uj).Hash -eq (Get-FileHash (Join-Path $root 'profile\user.js')).Hash)) {
-    if ($DryRun) { Write-Host "  [dry run] would remove $uj" } else { Remove-Item $uj -Force; Write-Host "  removed: $uj" }
-  } else {
-    Write-Host "  user.js left alone (it is not this repository's one)"
-  }
-  Write-Host "`n2/2  Loader in Firefox's installation folder"
-  if ($SkipLoader) { Write-Host "  skipped (-SkipLoader)" }
-  elseif ($DryRun) { Write-Host "  [dry run] would remove config.js and defaults\pref\config-prefs.js from $FirefoxPath" }
-  elseif (-not (Invoke-Elevated '-Uninstall')) { Remove-Loader }
-  Write-Host "`nDone. Quit Firefox COMPLETELY and start it again."
-  exit 0
 }
 
 Write-Host "`n1/2  Profile files"
