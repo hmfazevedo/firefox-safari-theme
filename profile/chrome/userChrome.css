@@ -45,6 +45,7 @@ panel :is(button, input, label, description) {
   background-color: var(--uc-selected-tab) !important;
   background-image: none !important;
   background-clip: border-box !important; /* Firefox 162 clips the first layer to the border: without this only the outline is painted */
+  border: 0 !important; /* Firefox 162 adds a 0.67px transparent border: the fill would show as a pale band outside the edge line */
   box-shadow: inset 0 0 0 1px var(--uc-control-edge) !important;
   transition: background-color var(--uc-duration-tint) var(--uc-easing) !important;
 }
@@ -980,23 +981,20 @@ findbar {
 }
 
 /* PRIVATE window recognisable, like Safari: darker bars (the page tint is switched off in these windows by safari-theme.uc.js) and
- * the "Private Browsing" label ALWAYS visible, with Firefox's purple mask, just left of the flame (#reset-pbm-toolbar-button, the "Exit
- * private browsing" button, only present in these windows), in normal and compact mode and on any page. The label is part of the
- * button (::before), so it follows the flame wherever it is in the bar, and the script includes it in the width of the right-hand
- * buttons (the compact tab strip does not cover it). Before: soft purple inside the address field, only on a displayed page. */
+ * Firefox's round purple mask ALWAYS visible, just left of the flame (#reset-pbm-toolbar-button, the "Exit private browsing" button,
+ * only present in these windows), in normal and compact mode and on any page. Icon only: the "Private Browsing" text was too wide and
+ * slid under the address field. The mask is part of the button (::before), so it follows the flame wherever it is in the bar, and the
+ * script includes it in the width of the right-hand buttons. The content keeps the translated text as alternative text. */
 :root[privatebrowsingmode] {
   --uc-tint: #161618;
 }
 :root[privatebrowsingmode] #reset-pbm-toolbar-button::before {
-  content: var(--uc-label-private, "Private Browsing");
+  content: "" / var(--uc-label-private, "Private Browsing");
   align-self: center;
-  padding-inline-start: 22px;
-  margin-inline-end: 6px;
-  background: url("chrome://global/skin/icons/indicator-private-browsing.svg") no-repeat left center / 16px 16px; /* Firefox's native indicator icon */
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-  color: #fbfbfe;
+  width: 16px;
+  height: 16px;
+  margin-inline: 8px 4px;
+  background: url("chrome://global/skin/icons/indicator-private-browsing.svg") no-repeat center / 16px 16px; /* Firefox's native indicator icon */
 }
 
 /* Firefox's native indicator (same mask and text) lives in the tab row, which is hidden while there is a single tab: that is why the
@@ -1013,7 +1011,7 @@ findbar {
  * horizontal tabs only. ===== */
 :root[uc-compact][uc-multi]:has(#tabbrowser-tabs[orient="horizontal"]) {
   --uc-field: clamp(220px, 22vw, 380px);
-  --uc-ux: calc(var(--uc-left, 150px) + 15px); /* the "forward" button has ~10 px of empty space around its icon: 15 px give a 25 px visible gap with the field, like the tab strip's gaps */
+  --uc-ux: calc(var(--uc-left, 150px) + 15px); /* the "forward" button has ~10 px of empty space around its icon: 15 px leave a ~17 px gap between its capsule and the field */
   --uc-uw: var(--uc-field);
 }
 :root[uc-compact][uc-multi]:has(#tabbrowser-tabs[orient="horizontal"]) #navigator-toolbox {
@@ -1023,8 +1021,8 @@ findbar {
   position: absolute !important;
   top: calc((var(--urlbar-height) + 2 * var(--urlbar-padding-block) + var(--uc-bar-extra) - 40px) / 2); /* centred in the bar (its height, minus the 40 px of the strip's box) */
   height: 40px; /* the strip keeps its normal size (36 px in a 40 px row, hence the padding and max-height restored); the address FIELD is what grows to match it, see above */
-  left: calc(var(--uc-ux) + var(--uc-uw) + 25px); /* 25 px gap with the address field = the visible gap between the "forward" arrow and the field (25.4 px measured); also during the slide (--uc-ux and --uc-uw are animated) */
-  right: calc(var(--uc-right, 260px) + 9px); /* --uc-right includes 6 px of margin and the button has 10 px of empty space around its icon: 25 px visible gap, like on the left */
+  left: calc(var(--uc-ux) + var(--uc-uw) + 17px); /* 17 px gap with the address field = the visible gap between the back/forward capsule and the field, so both sides of the field match; also during the slide (--uc-ux and --uc-uw are animated) */
+  right: calc(var(--uc-right, 260px) + 9px); /* --uc-right includes 6 px of margin and the button has 10 px of empty space around its icon: 25 px visible gap to the icon */
   padding: 2px 0 !important; /* the tab bar's 8 px added to the gap; 2 px above and below: the strip is centred in its 40 px box (no bar above here) */
   max-height: 40px !important;
   z-index: 3;
@@ -1354,8 +1352,14 @@ findbar {
 #urlbar[pageproxystate="invalid"] #urlbar-input:placeholder-shown {
   caret-color: transparent !important;
 }
+/* Extension and Firefox pages: only the round icon button (puzzle piece, Firefox logo), without the "Extension (name)" or
+ * "Firefox" label: in compact mode the field does not grow for it and the text slid over it. A click still opens the panel. */
+#urlbar #identity-box.extensionPage #identity-icon-label,
+#urlbar #identity-box.chromeUI #identity-icon-label {
+  display: none !important;
+}
 /* Identical text bounds with or without the page icon; native search-mode chips
- * and extension identity labels stay in the flow and retain their own layout. */
+ * and the extension page's button stay in the flow and retain their own layout. */
 #urlbar {
   --uc-address-text-inset: calc(var(--uc-address-inset, 40px) + var(--uc-address-popover-growth, 0px));
 }
@@ -1375,10 +1379,6 @@ findbar {
   }
   #urlbar[uc-address-expanded] .urlbar-go-button {
     margin-inline-start: auto;
-  }
-  /* Let Firefox truncate a long extension label in a narrow window. */
-  #identity-box.extensionPage #identity-icon-label {
-    max-inline-size: max(0px, calc(var(--uc-address-room) + var(--uc-address-inset, 40px) - var(--uc-address-label-overhead, 0px)));
   }
 }
 /* The same symmetric slots at rest, on focus and while typing. Reader reserves
@@ -1509,6 +1509,7 @@ findbar {
 /* Tabs picked together (Ctrl+click), besides the active one: filled as before; Nova leaves them as dark as the strip. */
 #tabbrowser-tabs .tabbrowser-tab[multiselected]:not([selected]) .tab-background {
   background-color: light-dark(var(--uc-selected-tab), rgba(106, 106, 120, 0.7)) !important;
+  border: 0 !important;
 }
 /* Selected suggestion: discreet instead of a light grey block. */
 #urlbar .urlbarView {

@@ -639,15 +639,10 @@
       const indicatorGap = 6;
       const leadingInset = Math.ceil(occupied + indicatorGap);
       const extra = Math.max(0, leadingInset - inset);
-      const label = addressContents.querySelector("#identity-box.extensionPage #identity-icon-label");
       address.toggleAttribute("uc-address-expanded", extra > 0);
       root.style.setProperty("--uc-address-extra", `${extra}px`);
       if (extra) address.style.setProperty("--uc-address-leading-inset", `${leadingInset}px`);
-      if (label) {
-        const overhead = Math.ceil(occupied + indicatorGap - label.getBoundingClientRect().width);
-        address.style.setProperty("--uc-address-label-overhead", `${overhead}px`);
-      }
-      if (!extra && !label) return;
+      if (!extra) return;
 
       // Measure the free space around the address, including native controls
       // outside the customization target, so growth keeps them clickable.
