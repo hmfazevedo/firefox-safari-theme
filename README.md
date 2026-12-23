@@ -14,31 +14,39 @@ It is made of native Firefox mechanisms only, no extension:
 
 > This is an unofficial fan project. It is not affiliated with Apple or Mozilla. "Safari" is a trademark of Apple Inc.
 
-## New in v1.4.0
+## New in v1.5.0
 
-- The toolbar buttons at each end share one capsule; Back/Forward keeps its own pair.
-- A zoom badge in the address bar shows the page's zoom; a click resets it.
-- The floating zoom indicator now works on every tab, only appears when you change the zoom, and speaks Firefox's language.
-- New "Always show tabs" switch in the Options panel.
-- The address bar widens for long extension page labels; macOS buttons on the right read green, yellow, red.
+Inspired by Safari 27:
 
-Real screenshots from an isolated Firefox 161 profile at 150% display scaling, on [mullvad.net](https://mullvad.net).
+- **Page menu.** The three lines at the left of the address open a menu: share, bookmark, Reader, zoom, find, screenshot,
+  extensions, permissions and site security.
+- **Vertical tabs.** A new switch in the Options panel; the column goes from edge to edge and "+" stays in the toolbar.
+- **Clear or Tinted glass.** In "Clear", the page shows through every menu and panel, blurred. "Tinted" is the default.
+- Eight fixes for narrow windows, split view, full screen and light pages.
 
-![Toolbar capsules on a blue page](docs/images/v1.4.0/toolbar.png)
+Real screenshots from an isolated Firefox 162 profile (French interface) at 150% display scaling, on [mullvad.net](https://mullvad.net)
+and a local test page.
 
-Zoom badge in the address bar and floating zoom indicator:
+![Page menu under the address field](docs/images/v1.5.0/page-menu.png)
 
-![Zoom at 120%](docs/images/v1.4.0/zoom.png)
+Vertical tabs:
 
-"Always show tabs": the tab row stays with a single tab (Options panel shown in French):
+![Vertical tabs in an edge-to-edge column](docs/images/v1.5.0/vertical-tabs.png)
 
-![Always show tabs](docs/images/v1.4.0/always-show-tabs.png)
+"Tinted" and "Clear" glass, on a right-click menu and on the main menu:
 
-macOS-style window buttons on the right:
+![Tinted and Clear glass side by side](docs/images/v1.5.0/glass.png)
 
-![macOS window buttons on the right](docs/images/v1.4.0/mac-buttons-right.png)
+Both settings are in the Options panel:
+
+![Options panel with Vertical tabs and Glass](docs/images/v1.5.0/options.png)
 
 ## Earlier screenshots
+
+The toolbar buttons at each end share one capsule, and a zoom badge shows in the address bar:
+
+![Toolbar capsules on a blue page](docs/images/v1.4.0/toolbar.png)
+![Zoom at 120%](docs/images/v1.4.0/zoom.png)
 
 The bars take the colour of the page, and the text turns dark on a light bar:
 
@@ -51,10 +59,6 @@ The bars take the colour of the page, and the text turns dark on a light bar:
 Compact mode, tabs and address on a single row:
 
 ![Compact mode](docs/images/compact.png)
-
-The Options panel (the sliders button at the left of the toolbar): Compact mode, macOS-style window buttons, and their side:
-
-![Options panel](docs/images/options.png)
 
 macOS-style window buttons, on the left or on the right:
 
@@ -142,9 +146,16 @@ etc.) and deletes the loader from Firefox's folder. Your bookmarks, passwords, e
 
 - **Options menu**: the button at the left of the toolbar (sliders icon; it can be moved or removed in "Customize Toolbar")
   opens a small panel. Its "Compact mode" switch puts tabs and address on one row, like Safari's "Compact" layout. The setting is the
-  preference `extensions.uc.compact`. "Always show tabs" keeps the tab row even with a single tab (`extensions.uc.alwaysShowTabs`).
+  preference `extensions.uc.compact`; a window narrower than 1000 px goes back to two rows. "Always show tabs" keeps the tab row
+  even with a single tab (`extensions.uc.alwaysShowTabs`).
   Another switch turns the window buttons into macOS-style red / yellow / green circles, and
   a "Position" control puts them on the left or the right (preferences `extensions.uc.macButtons` and `extensions.uc.macButtonsSide`).
+  "Vertical tabs" is a shortcut to Firefox's own setting: the tabs go in a column on the side, like Safari 27.
+  "Glass" chooses how much of the page shows through the address list, the menus and the panels: "Tinted" (default) or "Clear"
+  (preference `extensions.uc.glass`). In "Clear", Windows 11 blurs what is behind Firefox's menus: it needs "Transparency effects"
+  in the Windows settings (otherwise they stay opaque), and the large panels get Windows' smaller rounded corners.
+- **Page menu**: the three lines at the left of the address open a menu like Safari's: share, bookmark, Reader, zoom, find,
+  screenshot, extensions, permissions and site security (Firefox's own panel).
 - **Address bar**: shows only the domain (`mail.google.com`) at rest. Click it, `Ctrl+L` or `F6` shows the full address;
   copy, reload and bookmark always use the full address.
 - **Tinted bars**: the toolbar takes the colour of the page (its fixed header, otherwise its background), like Safari 26.
