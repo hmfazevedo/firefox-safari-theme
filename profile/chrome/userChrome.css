@@ -17,6 +17,19 @@
   --uc-control: rgba(255, 255, 255, 0.07);
   --uc-control-edge: rgba(255, 255, 255, 0.12);
   --uc-selected-tab: color-mix(in srgb, var(--uc-tint, #23282e) 78%, white);
+  /* GLASS (like macOS 27). --uc-rim is the edge of the surfaces that float over the page (address list, page menu; not the bar's own tabs, field and
+   * buttons): a dark outline outside, a light reflection inside. --uc-glass is their background, blurred behind: nearly opaque
+   * ("Tinted", the default) or see-through ("Clear", uc-glass-clear, see the Options panel). Firefox's other menus are separate windows,
+   * blurred by Windows itself: see "Clear glass" below the panel rules. */
+  --uc-edge-dark: rgba(0, 0, 0, 0.42);
+  --uc-rim: 0 0 0 1px var(--uc-edge-dark), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  --uc-glass: rgba(38, 42, 48, 0.94);
+  --uc-glass-blur: blur(30px) saturate(1.7);
+  --uc-glass-shadow: 0 16px 34px -10px rgba(0, 0, 0, 0.45);
+}
+:root[uc-glass-clear] {
+  --uc-glass: rgba(38, 42, 48, 0.52);
+  --uc-panel-muted: #cdd0d5; /* stronger than on the opaque card: readable whatever the page behind */
 }
 :root[uc-light] {
   --uc-scheme: light;
@@ -29,6 +42,13 @@
   --uc-control: rgba(255, 255, 255, 0.28);
   --uc-control-edge: rgba(0, 0, 0, 0.12);
   --uc-selected-tab: color-mix(in srgb, var(--uc-tint, #23282e) 62%, white);
+  --uc-edge-dark: rgba(0, 0, 0, 0.2);
+  --uc-rim: 0 0 0 1px var(--uc-edge-dark), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  --uc-glass: rgba(250, 250, 252, 0.94);
+}
+:root[uc-light][uc-glass-clear] {
+  --uc-glass: rgba(250, 250, 252, 0.58);
+  --uc-panel-muted: #4b4f55;
 }
 /* Keep native sizes and weights, but use one Windows UI sans-serif family. */
 #navigator-toolbox,
@@ -116,6 +136,13 @@ panel :is(button, input, label, description) {
   min-height: calc(var(--tabstrip-min-height) - 8px) !important;
 }
 
+/* SPLIT VIEW: Firefox wraps the two tabs in a box with its own margin and padding (4 + 2 px), which made the strip 48 px high; it then
+ * overflowed the tab row and was cut at the top. The box takes the strip's height, the pills keep theirs. */
+#tabbrowser-tabs[orient="horizontal"] tab-split-view-wrapper {
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+}
+
 /* Capsule address bar. Two variables: the background reads --urlbarview-border-radius (computed by Firefox from the buttons' radius,
  * not from --urlbar-border-radius), the inner container reads --urlbar-border-radius. 20px is more than half the height (~16 px): the
  * browser caps it, so the ends are fully round. No huge value: the corners of the suggestions panel, higher up, would become oval. */
@@ -134,9 +161,10 @@ panel :is(button, input, label, description) {
   display: none !important;
 }
 
-/* Bookmarks centred in the bar. */
+/* Bookmarks centred in the bar. "safe": when they do not all fit, they start on the left instead of spilling out on both sides
+ * (the first ones were then out of reach). */
 #PlacesToolbarItems {
-  justify-content: center;
+  justify-content: safe center;
 }
 
 /* ===== Light Safari: top bar (buttons + centred address + window buttons), tabs below. No circles or grey band: only the order of
@@ -151,7 +179,9 @@ panel :is(button, input, label, description) {
 #TabsToolbar { order: 2; }
 #PersonalToolbar { order: 3; }
 
-:root[customtitlebar]:not([inFullscreen], [popup-window], [taskbartab]) {
+/* Full screen included: Firefox puts the window buttons back in the tab row there (white on a light bar, and gone when the row is
+ * hidden); they stay in the top bar like in a normal window. */
+:root[customtitlebar]:not([popup-window], [taskbartab]) {
   #TabsToolbar > .titlebar-buttonbox-container {
     display: none !important;
   }
@@ -206,7 +236,7 @@ panel :is(button, input, label, description) {
   transition: max-height var(--uc-duration) var(--uc-easing), padding-block var(--uc-duration) var(--uc-easing), opacity var(--uc-duration) var(--uc-easing), visibility var(--uc-duration) linear, background-color var(--uc-duration-tint) var(--uc-easing) !important;
 }
 :root:not([uc-always-show-tabs])
-  #TabsToolbar:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein]):not(:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein] ~ .tabbrowser-tab[fadein])):not(:has(#pinned-tabs-container > .tabbrowser-tab, tab-group)) {
+  #TabsToolbar:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein]):not(:has(#tabbrowser-arrowscrollbox > .tabbrowser-tab[fadein] ~ .tabbrowser-tab[fadein])):not(:has(#pinned-tabs-container > .tabbrowser-tab, tab-group, tab-split-view-wrapper)) {
   max-height: 0 !important;
   min-height: 0 !important;
   padding-block: 0 !important;
@@ -348,6 +378,24 @@ panel :is(button, input, label, description) {
 }
 :root:dir(rtl) {
   --uc-address-grow-left: max(0px, calc(var(--uc-address-growth) - var(--uc-address-right-space)));
+}
+/* NARROW window: the field shrinks to the space between the two groups of buttons and leaves the centre if it has to, instead of
+ * covering them. --uc-left and --uc-right are measured by safari-theme.uc.js. Left-to-right interfaces only. */
+:root:dir(ltr) {
+  --uc-uw: max(100px, min(calc(var(--uc-urlbar-width) + var(--uc-address-growth)), calc(100vw - var(--uc-left, 150px) - var(--uc-right, 260px) - 30px)));
+  --uc-ux: clamp(calc(var(--uc-left, 150px) + 15px), calc(50% - var(--uc-urlbar-width) / 2 - var(--uc-address-grow-left)), calc(100% - var(--uc-right, 260px) - 15px - var(--uc-uw)));
+}
+/* Very narrow (a third of the screen or less): the account and Options buttons make room for the address. */
+@media (max-width: 640px) {
+  #nav-bar :is(#fxa-toolbar-menu-button, #uc-compact-button) {
+    display: none !important;
+  }
+}
+/* Minimum window width: the extensions button too, otherwise a download in progress no longer fits. */
+@media (max-width: 560px) {
+  #nav-bar #unified-extensions-button {
+    display: none !important;
+  }
 }
 :root[uc-anim] {
   transition: --uc-ux var(--uc-duration-layout) var(--uc-easing), --uc-uw var(--uc-duration-layout) var(--uc-easing) !important;
@@ -530,6 +578,19 @@ panel :is(button, input, label, description) {
   padding-inline: 33px 28px !important;
 }
 
+/* NARROW tabs (closebuttons="activetab": Firefox sets it under 140 px): the 28 px reserved on both sides for the close button left no
+ * room for the title (7 px in an 89 px tab). Smaller margins, and like Safari the close button takes the icon's place on hover (the
+ * title does not move). A tab playing or muting sound keeps its icon (it is the mute button). Two IDs: they must beat the paddings above. */
+#tabbrowser-tabs#tabbrowser-tabs[closebuttons="activetab"][orient="horizontal"] .tabbrowser-tab:not([pinned]) .tab-content {
+  padding-inline: 11px !important;
+}
+#tabbrowser-tabs#tabbrowser-tabs[closebuttons="activetab"][orient="horizontal"] .tabbrowser-tab:not([pinned]):hover .tab-content {
+  padding-inline: 28px 11px !important;
+}
+#tabbrowser-tabs[closebuttons="activetab"][orient="horizontal"] .tabbrowser-tab:not([pinned], [soundplaying], [muted], [activemedia-blocked]):hover .tab-icon-stack {
+  display: none !important;
+}
+
 /* ===== Address bar height and hairlines (like Safari) ===== */
 /* Thin hairline around the address bar (at rest, not while typing). The bar's background has no id, only the .urlbar-background class. */
 #urlbar:not([focused], [popover-open]) > .urlbar-background {
@@ -691,9 +752,9 @@ panel :is(button, input, label, description) {
   clip-path: none !important;
   border: none !important;
   border-radius: 22px !important;
-  background-color: var(--uc-panel) !important;
-  backdrop-filter: blur(24px) saturate(1.5) !important;
-  box-shadow: 0 16px 24px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--uc-panel-border) !important;
+  background-color: var(--uc-glass) !important;
+  backdrop-filter: var(--uc-glass-blur) !important;
+  box-shadow: var(--uc-glass-shadow), var(--uc-rim) !important;
 }
 
 /* Menu and extensions: same thin stroke (1.25) as the other icons. */
@@ -811,6 +872,31 @@ panel[type="arrow"] {
   margin-top: calc(-1 * var(--panel-box-shadow-margin) + 14px) !important; /* measured: +10 px gave ~6 px under the menu button, whereas the address drop-down is 10 px under the bar; +14 px puts both cards at the same level */
 }
 
+/* Clear glass for Firefox's menus and panels. They are separate windows: backdrop-filter cannot reach the page, but Windows 11 blurs what is
+ * behind a popup whose native appearance is "menupopup" (Firefox gives it to menus only; the panels get it here). Windows then draws the
+ * shadow, the border and the corners (8 px, not adjustable), so ours are removed. Only when Firefox has that backdrop AND Windows'
+ * "Transparency effects" are on: without the blur the text of the page would show through. */
+@media (-moz-windows-mica-popups) and (prefers-reduced-transparency: no-preference) {
+  :root[uc-glass-clear] :is(menupopup, panel[type="arrow"], panel[type="autocomplete-richlistbox"]) {
+    --panel-background-color: var(--uc-glass) !important;
+  }
+  :root[uc-glass-clear] :is(panel[type="arrow"], panel[type="autocomplete-richlistbox"]) {
+    appearance: auto !important;
+    -moz-default-appearance: menupopup !important;
+    --panel-border-color: transparent !important;
+    --panel-border-radius: 0px !important;
+    --panel-box-shadow: none !important;
+    --panel-box-shadow-margin: 0px !important;
+    transform: none !important; /* opening: the blurred frame is there at once, so the content only fades in, without growing inside it */
+  }
+  :root[uc-glass-clear] panel[type="autocomplete-richlistbox"] > richlistbox {
+    background-color: transparent !important; /* suggestions of form fields: the list paints its own opaque background */
+  }
+  :root[uc-glass-clear] #ContentSelectDropdown > menupopup {
+    --content-select-background-image: none !important; /* the palette is already in --panel-background-color */
+  }
+}
+
 /* Magnifier + arrow on the left of the address when it is empty: it is the search engine picker (choose Google, Wikipedia... for ONE
  * search). Safari has none; hidden. The shortcuts typed in the bar (@wiki, @google...) do the same. */
 #urlbar .searchmode-switcher {
@@ -832,6 +918,12 @@ findbar {
   border-radius: 22px !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
   z-index: 10;
+  color-scheme: dark !important;
+}
+/* The pill stays dark on light pages too: its field must not take the light panel colour (white text on light grey). The colour is set
+ * on the field itself (Firefox resolves the variable higher up); "not found" keeps Firefox's red. */
+findbar .findbar-textbox:not([status]) {
+  background-color: #1b1f22 !important;
 }
 
 /* Zoom control (Ctrl+ / Ctrl- / Ctrl+0): Safari-style pill at the top centre of the page, created by
@@ -919,6 +1011,22 @@ findbar {
   --focus-outline-color: #0a84ff !important;
 }
 
+/* VERTICAL tabs, like Safari 27: the column goes from edge to edge (tabs and Firefox's tools below them), one notch darker than the bar,
+ * with a hairline on the page side, instead of a rounded card that stopped above the tools. */
+#sidebar-container:has(#tabbrowser-tabs[orient="vertical"]) {
+  background-color: var(--uc-hollow) !important;
+  box-shadow: inset -1px 0 0 var(--uc-control-edge);
+  transition: background-color var(--uc-duration-tint) var(--uc-easing);
+}
+:root[uc-sidebar-right] #sidebar-container:has(#tabbrowser-tabs[orient="vertical"]) {
+  box-shadow: inset 1px 0 0 var(--uc-control-edge);
+}
+#tabbrowser-tabs[orient="vertical"] {
+  background-color: transparent !important;
+  border-radius: 0;
+  outline: none;
+}
+
 /* ===== LIGHT bar (attribute uc-light set by safari-theme.uc.js: Rec. 709 luma of the page colour > 127.5, Safari's rule for choosing
  * dark text) =====
  * 1. color-scheme: light on the bars block only: Firefox colours written as light-dark() (text, native icons, active tab, address
@@ -927,8 +1035,15 @@ findbar {
  * 2. The icons drawn by this file are data: images with FIXED white (#fbfbfe), which do not follow the theme: an "invert" filter on EACH
  *    icon, once (a filter on the button AND its icon would cancel out). Tab favicons are not touched.
  * 3. Translucent white separators and hairlines: black version. */
-:root[uc-light] #navigator-toolbox {
+:root[uc-light] #navigator-toolbox,
+:root[uc-light] #sidebar-container {
   color-scheme: light !important;
+}
+/* Sidebar icons on a light page: same near-black as the top bar (Nova: pale purple). */
+:root[uc-light] #sidebar-container {
+  --icon-color: #15141a !important;
+  --toolbarbutton-icon-fill: #15141a !important;
+  --button-text-color-ghost: #15141a !important;
 }
 /* Suggestions and their actions follow the panel palette independently of the bar. */
 #urlbar .urlbarView {
@@ -1136,12 +1251,128 @@ findbar {
   transition: background-color var(--uc-duration) var(--uc-easing);
 }
 #uc-options-panel .uc-seg button[aria-pressed="true"] {
-  background-color: var(--uc-panel-selected);
+  background-color: color-mix(in srgb, var(--uc-panel-text) 26%, transparent);
 }
 #uc-options-panel:not([uc-mac]) .uc-side {
   opacity: 0.4;
   pointer-events: none;
 }
+/* PAGE MENU, like Safari: a click on the three lines at the left of the address opens it under the field (safari-theme.uc.js). An HTML
+ * popover INSIDE the window, not a native menu: this is what lets the page behind it be blurred (see --uc-glass). */
+#uc-page-menu {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: 272px;
+  max-height: calc(100vh - 70px);
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  border: none;
+  border-radius: 22px;
+  color-scheme: var(--uc-scheme);
+  color: var(--uc-panel-text);
+  background-color: var(--uc-glass);
+  backdrop-filter: var(--uc-glass-blur);
+  box-shadow: var(--uc-glass-shadow), var(--uc-rim);
+  font: 13.5px var(--uc-font);
+  -moz-window-dragging: no-drag;
+}
+#uc-page-menu [hidden] {
+  display: none !important;
+}
+#uc-page-menu :is(.uc-item, .uc-zoom-row) {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+#uc-page-menu .uc-item:is(:hover, :focus-visible):not(:disabled),
+#uc-page-menu .uc-zoom-row button:hover {
+  background-color: color-mix(in srgb, currentColor 13%, transparent);
+}
+#uc-page-menu .uc-item:active:not(:disabled),
+#uc-page-menu .uc-zoom-row button:active {
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+#uc-page-menu .uc-item:disabled {
+  opacity: 0.4;
+}
+#uc-page-menu button:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: -2px;
+}
+#uc-page-menu svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#uc-page-menu .uc-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#uc-page-menu .uc-key {
+  flex: none;
+  font-size: 12px;
+  opacity: 0.6;
+}
+#uc-page-menu .uc-zoom-row {
+  gap: 2px;
+}
+#uc-page-menu .uc-zoom-row .uc-label {
+  margin-inline-start: 10px;
+}
+#uc-page-menu .uc-zoom-row button {
+  appearance: none;
+  min-width: 26px;
+  height: 24px;
+  margin: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+  color: inherit;
+  font: inherit;
+}
+#uc-page-menu .uc-zoom-row .uc-zoom-value {
+  min-width: 52px;
+  background: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#uc-page-menu hr {
+  height: 1px;
+  margin: 6px 12px;
+  border: none;
+  background-color: color-mix(in srgb, currentColor 15%, transparent);
+}
+/* "Site security" on a site that has permissions: Firefox shows its permissions button instead of the identity one, which is the anchor of
+ * the security panel. The identity button takes its place while that panel is open. */
+#urlbar[uc-centered][uc-show-identity]:has(#identity-permission-box[hasPermissions]) #identity-icon-box {
+  display: flex !important;
+}
+#urlbar[uc-centered][uc-show-identity] #identity-permission-box {
+  display: none !important;
+}
+
 /* Left margin of the first button of the bar, whichever it is (the Compact mode button, or another one if they are moved): the
  * leftmost button must not touch the window edge. 9 px, because Firefox already adds 6 px of left padding to the first button (8 px
  * instead of 2): the symbol stays 25 px from the window edge (= the gap between the symbol and the "back" arrow, 25.7 px visible)

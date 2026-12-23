@@ -100,6 +100,22 @@ with horizontal tabs.
 - `measure()` counts every button of the right half of the buttons area (downloads, private-browsing flame, account button,
   extensions...) and a `ResizeObserver` re-measures when one appears or disappears.
 
+### Safari 27: vertical tabs, page menu, glass
+
+- Vertical tabs: the setting is Firefox's (`sidebar.verticalTabs`). On every switch to vertical, Firefox removes `new-tab-button`
+  from the navigation bar and never restores it. The script notices that removal (`onWidgetRemoved` while the orientation changes)
+  and puts the button back on `tabstrip-orientation-change`; a button removed by the user stays removed.
+- Page menu (`#uc-page-menu`): the click on `#identity-icon-box` / `#identity-permission-box` is intercepted on the window in the
+  capture phase, only while `uc-centered` is set and never for the sharing indicators. "Site security" and "Permissions" replay
+  the click with `passThrough` set. With permissions the identity button is hidden, and it anchors the security panel:
+  `uc-show-identity` shows it while that panel is open.
+- The menu is an HTML `popover` in the window, like the address list: `backdrop-filter` only blurs what is in the same window. XUL
+  panels and context menus are separate windows. With `uc-glass-clear` they use the Windows 11 backdrop instead
+  (`-moz-default-appearance: menupopup`), guarded by `-moz-windows-mica-popups` and `prefers-reduced-transparency`. Windows then
+  draws the shadow, border and 8 px corners. A panel already open when the glass changes turns plain grey: the Options panel reopens.
+- `PrintWindow` does not capture that backdrop: check it with a real screen capture of the test window.
+- `--uc-rim` is the edge of the address list and the page menu. Tried on the tabs, address field and buttons too: removed.
+
 ### Heights, spacing, alignment
 
 - `--urlbar-height: 36px !important`: the address field has the tab strip's height in both modes; the top bar is 50 px.

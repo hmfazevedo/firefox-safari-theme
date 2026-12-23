@@ -6,7 +6,7 @@
 //     always use the whole address. It relies on Firefox's native mechanism that shortens the address (removal of "http://", see
 //     UrlbarInput.setValue): the reduction to the domain is added on top, reusing its _protocolIsTrimmed / _untrimmedValue flags so
 //     that restoring the full address on focus stays Firefox's own.
-//  2. Sidebar splitter handle.  3. Page tint.  4. Localised strings.  5. Compact mode.  6. New Tab button.  7. Tab-title fade fix.
+//  2. Sidebar splitter handle.  3. Page tint.  4. Localised strings.  5. Compact mode.  6. New Tab button.  7. Page menu.  8. Tab-title fade fix.
 (() => {
   const bar = window.gURLBar;
   if (!bar || bar.__domainOnly) {
@@ -309,6 +309,81 @@
         pt: "Direita", nl: "Rechts", pl: "Prawo", ru: "Справа", ja: "右",
         ko: "오른쪽", zh: "右", ar: "يمين", tr: "Sağ", sv: "Höger",
       },
+      "vertical-tabs": {
+        fr: "Onglets verticaux", en: "Vertical tabs", de: "Vertikale Tabs", es: "Pestañas verticales", it: "Schede verticali",
+        pt: "Separadores verticais", nl: "Verticale tabbladen", pl: "Karty pionowe", ru: "Вертикальные вкладки", ja: "垂直タブ",
+        ko: "세로 탭", zh: "垂直标签页", ar: "ألسنة عمودية", tr: "Dikey sekmeler", sv: "Vertikala flikar",
+      },
+      glass: {
+        fr: "Verre", en: "Glass", de: "Glas", es: "Cristal", it: "Vetro",
+        pt: "Vidro", nl: "Glas", pl: "Szkło", ru: "Стекло", ja: "ガラス",
+        ko: "유리", zh: "玻璃", ar: "الزجاج", tr: "Cam", sv: "Glas",
+      },
+      "glass-clear": {
+        fr: "Clair", en: "Clear", de: "Klar", es: "Claro", it: "Chiaro",
+        pt: "Claro", nl: "Helder", pl: "Przezroczyste", ru: "Прозрачное", ja: "クリア",
+        ko: "투명", zh: "透明", ar: "شفاف", tr: "Şeffaf", sv: "Klart",
+      },
+      "glass-tinted": {
+        fr: "Teinté", en: "Tinted", de: "Getönt", es: "Tintado", it: "Colorato",
+        pt: "Tingido", nl: "Getint", pl: "Przyciemnione", ru: "Тонированное", ja: "色合い調整",
+        ko: "색조", zh: "着色", ar: "ملوّن", tr: "Renkli", sv: "Tonat",
+      },
+      "page-menu": {
+        fr: "Menu de la page", en: "Page menu", de: "Seitenmenü", es: "Menú de la página", it: "Menu della pagina",
+        pt: "Menu da página", nl: "Paginamenu", pl: "Menu strony", ru: "Меню страницы", ja: "ページメニュー",
+        ko: "페이지 메뉴", zh: "页面菜单", ar: "قائمة الصفحة", tr: "Sayfa menüsü", sv: "Sidmeny",
+      },
+      share: {
+        fr: "Partager…", en: "Share…", de: "Teilen…", es: "Compartir…", it: "Condividi…",
+        pt: "Partilhar…", nl: "Delen…", pl: "Udostępnij…", ru: "Поделиться…", ja: "共有…",
+        ko: "공유…", zh: "分享…", ar: "مشاركة…", tr: "Paylaş…", sv: "Dela…",
+      },
+      "add-bookmark": {
+        fr: "Ajouter aux favoris", en: "Add to bookmarks", de: "Zu Lesezeichen hinzufügen", es: "Añadir a marcadores", it: "Aggiungi ai segnalibri",
+        pt: "Adicionar aos marcadores", nl: "Aan bladwijzers toevoegen", pl: "Dodaj do zakładek", ru: "Добавить в закладки", ja: "ブックマークに追加",
+        ko: "북마크에 추가", zh: "添加到书签", ar: "إضافة إلى العلامات", tr: "Yer imlerine ekle", sv: "Lägg till bokmärke",
+      },
+      "edit-bookmark": {
+        fr: "Modifier le favori", en: "Edit bookmark", de: "Lesezeichen bearbeiten", es: "Editar marcador", it: "Modifica segnalibro",
+        pt: "Editar marcador", nl: "Bladwijzer bewerken", pl: "Edytuj zakładkę", ru: "Изменить закладку", ja: "ブックマークを編集",
+        ko: "북마크 편집", zh: "编辑书签", ar: "تحرير العلامة", tr: "Yer imini düzenle", sv: "Redigera bokmärke",
+      },
+      "show-reader": {
+        fr: "Afficher le lecteur", en: "Show Reader", de: "Leseansicht öffnen", es: "Mostrar vista de lectura", it: "Mostra modalità lettura",
+        pt: "Mostrar vista de leitura", nl: "Lezerweergave tonen", pl: "Pokaż widok czytania", ru: "Режим чтения", ja: "リーダーを表示",
+        ko: "읽기 모드 표시", zh: "显示阅读模式", ar: "عرض القارئ", tr: "Okuyucuyu göster", sv: "Visa läsläge",
+      },
+      zoom: {
+        fr: "Zoom", en: "Zoom", de: "Zoom", es: "Zoom", it: "Zoom",
+        pt: "Zoom", nl: "Zoomen", pl: "Powiększenie", ru: "Масштаб", ja: "ズーム",
+        ko: "확대/축소", zh: "缩放", ar: "التكبير", tr: "Yakınlaştırma", sv: "Zooma",
+      },
+      find: {
+        fr: "Rechercher dans la page", en: "Find in page", de: "Auf der Seite suchen", es: "Buscar en la página", it: "Trova nella pagina",
+        pt: "Localizar na página", nl: "Zoeken op pagina", pl: "Znajdź na stronie", ru: "Найти на странице", ja: "ページ内を検索",
+        ko: "페이지에서 찾기", zh: "在页面中查找", ar: "بحث في الصفحة", tr: "Sayfada bul", sv: "Sök på sidan",
+      },
+      screenshot: {
+        fr: "Capture d’écran", en: "Screenshot", de: "Bildschirmfoto", es: "Captura de pantalla", it: "Cattura schermata",
+        pt: "Captura de ecrã", nl: "Schermafbeelding", pl: "Zrzut ekranu", ru: "Скриншот", ja: "スクリーンショット",
+        ko: "스크린샷", zh: "截图", ar: "لقطة شاشة", tr: "Ekran görüntüsü", sv: "Skärmbild",
+      },
+      extensions: {
+        fr: "Extensions", en: "Extensions", de: "Erweiterungen", es: "Extensiones", it: "Estensioni",
+        pt: "Extensões", nl: "Extensies", pl: "Rozszerzenia", ru: "Расширения", ja: "拡張機能",
+        ko: "확장 기능", zh: "扩展", ar: "الامتدادات", tr: "Uzantılar", sv: "Tillägg",
+      },
+      permissions: {
+        fr: "Autorisations", en: "Permissions", de: "Berechtigungen", es: "Permisos", it: "Permessi",
+        pt: "Permissões", nl: "Toestemmingen", pl: "Uprawnienia", ru: "Разрешения", ja: "サイトの許可",
+        ko: "권한", zh: "权限", ar: "الأذونات", tr: "İzinler", sv: "Behörigheter",
+      },
+      "site-security": {
+        fr: "Sécurité du site", en: "Site security", de: "Websitesicherheit", es: "Seguridad del sitio", it: "Sicurezza del sito",
+        pt: "Segurança do site", nl: "Websitebeveiliging", pl: "Bezpieczeństwo witryny", ru: "Безопасность сайта", ja: "サイトの安全性",
+        ko: "사이트 보안", zh: "网站安全", ar: "أمان الموقع", tr: "Site güvenliği", sv: "Webbplatsens säkerhet",
+      },
       "address-bar": {
         fr: "Barre d'adresse", en: "Address bar", de: "Adressleiste", es: "Barra de direcciones", it: "Barra degli indirizzi",
         pt: "Barra de endereço", nl: "Adresbalk", pl: "Pasek adresu", ru: "Строка адреса", ja: "アドレスバー",
@@ -321,7 +396,7 @@
       },
     };
     const localised = (key) => TRANSLATIONS[key][LANG] || TRANSLATIONS[key].en;
-    Services.__ucStrings = Object.fromEntries(["compact", "options", "always-show-tabs", "mac-buttons", "position", "left", "right"].map((key) => [key, localised(key)]));
+    Services.__ucStrings = Object.fromEntries(Object.keys(TRANSLATIONS).map((key) => [key, localised(key)]));
     const root = document.documentElement;
     root.style.setProperty("--uc-label-address-bar", JSON.stringify(localised("address-bar")));
     root.style.setProperty("--uc-label-private", JSON.stringify(localised("private-browsing")));
@@ -342,10 +417,13 @@
     const PANEL_ID = "uc-options-panel";
     const MAC_PREF = "extensions.uc.macButtons"; // macOS-style window buttons (red / yellow / green)
     const SIDE_PREF = "extensions.uc.macButtonsSide"; // "left" (default) or "right", only used with the macOS style
+    const VERTICAL_PREF = "sidebar.verticalTabs"; // Firefox's own setting: the switch is only a shortcut to it
+    const GLASS_PREF = "extensions.uc.glass"; // "tinted" (default) or "clear": background of the address list, of the page menu and of Firefox's menus
     const root = document.documentElement;
     const isActive = () => Services.prefs.getBoolPref(PREF_KEY, false);
     const alwaysShowTabs = () => Services.prefs.getBoolPref(ALWAYS_SHOW_TABS_PREF, false);
     const macOn = () => Services.prefs.getBoolPref(MAC_PREF, false);
+    const glass = () => (Services.prefs.getStringPref(GLASS_PREF, "tinted") === "clear" ? "clear" : "tinted");
     const macSide = () => (Services.prefs.getStringPref(SIDE_PREF, "left") === "right" ? "right" : "left");
     if (!Services.__ucCompactButton) {
       Services.__ucCompactButton = true;
@@ -387,30 +465,53 @@
             };
             const compactSwitch = switchRow(strings.compact || "Compact mode", PREF_KEY);
             const tabsSwitch = switchRow(strings["always-show-tabs"] || "Always show tabs", ALWAYS_SHOW_TABS_PREF);
+            const verticalSwitch = switchRow(strings["vertical-tabs"] || "Vertical tabs", VERTICAL_PREF);
             const macSwitch = switchRow(strings["mac-buttons"] || "macOS window buttons", MAC_PREF);
-            const sideRow = make("div", "uc-option uc-side");
-            const sideText = make("span", "");
-            sideText.textContent = strings.position || "Position";
-            const segments = make("div", "uc-seg");
-            const sides = ["left", "right"].map((side) => {
-              const b = make("button", "");
-              b.textContent = strings[side] || side;
-              b.addEventListener("click", () => {
-                Services.prefs.setStringPref(SIDE_PREF, side);
-                sync();
+            // A row with two choices side by side; returns the [value, button] pairs.
+            const choiceRow = (label, className, pref, choices) => {
+              const row = make("div", `uc-option ${className}`);
+              const text = make("span", "");
+              text.textContent = label;
+              const segments = make("div", "uc-seg");
+              const buttons = choices.map(([value, name]) => {
+                const b = make("button", "");
+                b.textContent = name;
+                b.addEventListener("click", () => {
+                  Services.prefs.setStringPref(pref, value);
+                  sync();
+                });
+                segments.appendChild(b);
+                return [value, b];
               });
-              segments.appendChild(b);
-              return [side, b];
-            });
-            sideRow.append(sideText, segments);
-            list.appendChild(sideRow);
+              row.append(text, segments);
+              list.appendChild(row);
+              return buttons;
+            };
+            const sides = choiceRow(strings.position || "Position", "uc-side", SIDE_PREF, ["left", "right"].map((side) => [side, strings[side] || side]));
+            const glasses = choiceRow(strings.glass || "Glass", "uc-glass", GLASS_PREF, ["clear", "tinted"].map((kind) => [kind, strings["glass-" + kind] || kind]));
+            // An open panel keeps the background it was opened with (Windows does not blur it afterwards): reopen it on a change of glass.
+            for (const [kind, b] of glasses) {
+              b.addEventListener("click", () => {
+                if (panel.state !== "open" || kind === panel.ucGlass) {
+                  return;
+                }
+                const focusVisible = b.matches(":focus-visible");
+                panel.addEventListener("popuphidden", () => panel.openPopup(button, "after_start"), { once: true });
+                panel.addEventListener("popupshown", () => b.focus({ focusVisible }), { once: true });
+                panel.hidePopup();
+              });
+            }
+            panel.addEventListener("popupshowing", () => (panel.ucGlass = glass()));
             const sync = () => {
               compactSwitch.checked = isActive();
               tabsSwitch.checked = alwaysShowTabs();
+              verticalSwitch.checked = Services.prefs.getBoolPref(VERTICAL_PREF, false);
               macSwitch.checked = macOn();
               panel.toggleAttribute("uc-mac", macOn());
-              for (const [side, b] of sides) {
-                b.setAttribute("aria-pressed", String(macSide() === side));
+              for (const [buttons, current] of [[sides, macSide()], [glasses, glass()]]) {
+                for (const [value, b] of buttons) {
+                  b.setAttribute("aria-pressed", String(value === current));
+                }
               }
             };
             panel.addEventListener("popupshowing", sync);
@@ -465,7 +566,8 @@
       const area = document.getElementById("nav-bar-customization-target");
       for (const el of area ? area.children : []) {
         const r = el.getBoundingClientRect();
-        if (!/spring|spacer/.test(el.id) && r.width > 0 && r.left > window.innerWidth / 2 && r.left < min) {
+        // Reload sits over the address field (not a right-hand button): counting it would squeeze the field against itself.
+        if (!/spring|spacer|stop-reload|urlbar/.test(el.id) && r.width > 0 && r.left > window.innerWidth / 2 && r.left < min) {
           min = r.left;
         }
       }
@@ -506,10 +608,12 @@
       animTimer = setTimeout(() => root.removeAttribute("uc-anim"), duration + 80);
     };
     // "Customize Toolbar" mode (customizing attribute set by Firefox on the root): no compact layout, the overlaid tab strip would cover
-    // the slots of the buttons being moved. The preference stays true: compact mode comes back when leaving it.
+    // the slots of the buttons being moved. Same in a narrow window (half a screen): one row has no room left for the tabs. The
+    // preference stays true: compact mode comes back when leaving the mode or widening the window.
+    const wide = window.matchMedia("(min-width: 1000px)");
     const apply = () => {
       change(() => {
-        if (isActive() && !root.hasAttribute("customizing")) {
+        if (isActive() && wide.matches && !root.hasAttribute("customizing")) {
           root.setAttribute("uc-compact", "");
         } else {
           root.removeAttribute("uc-compact");
@@ -534,7 +638,23 @@
       window.addEventListener("unload", () => Services.prefs.removeObserver(pref, buttonsWatcher), { once: true });
     }
     applyButtons();
+
+    const applyGlass = () => root.toggleAttribute("uc-glass-clear", glass() === "clear");
+    const glassWatcher = { observe: applyGlass };
+    Services.prefs.addObserver(GLASS_PREF, glassWatcher);
+    window.addEventListener("unload", () => Services.prefs.removeObserver(GLASS_PREF, glassWatcher), { once: true });
+    applyGlass();
+
+    // Side of the sidebar (Firefox's setting): the hairline of the vertical tabs column is on the page side.
+    const POSITION_PREF = "sidebar.position_start";
+    const applyPosition = () => root.toggleAttribute("uc-sidebar-right", !Services.prefs.getBoolPref(POSITION_PREF, true));
+    const positionWatcher = { observe: applyPosition };
+    Services.prefs.addObserver(POSITION_PREF, positionWatcher);
+    window.addEventListener("unload", () => Services.prefs.removeObserver(POSITION_PREF, positionWatcher), { once: true });
+    applyPosition();
+
     new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["customizing"] });
+    wide.addEventListener("change", apply);
 
     // Compact layout follows the same visibility rules as the CSS collapse.
     const countTabs = (excluded) => {
@@ -594,8 +714,270 @@
         Services.prefs.setBoolPref("extensions.uc.newTabMoved", true);
       }
     }
+    // Vertical tabs: Firefox takes the button out of the top bar each time they are switched on (it has its own "+" under the tabs, hidden
+    // by userChrome.css) and never puts it back. It is put back at the end of the bar after the switch, only if it was Firefox that removed
+    // it: someone who removed the button keeps it that way.
+    const VERTICAL_DONE = "extensions.uc.newTabVertical";
+    const putBack = () => {
+      if (!CustomizableUI.getPlacementOfWidget("new-tab-button")) {
+        CustomizableUI.addWidgetToArea("new-tab-button", "nav-bar");
+      }
+      Services.prefs.setBoolPref(VERTICAL_DONE, true);
+    };
+    let vertical = CustomizableUI.verticalTabsEnabled;
+    let removedByFirefox = false;
+    const listener = {
+      onWidgetRemoved(id) {
+        // Removed while the orientation is changing (the new value is already set, ours is still the old one).
+        if (id === "new-tab-button" && CustomizableUI.verticalTabsEnabled !== vertical) {
+          removedByFirefox = true;
+        }
+      },
+    };
+    const orientation = {
+      observe() {
+        vertical = CustomizableUI.verticalTabsEnabled;
+        if (removedByFirefox) {
+          removedByFirefox = false;
+          putBack();
+        }
+      },
+    };
+    CustomizableUI.addListener(listener);
+    Services.obs.addObserver(orientation, "tabstrip-orientation-change");
+    window.addEventListener("unload", () => {
+      CustomizableUI.removeListener(listener);
+      Services.obs.removeObserver(orientation, "tabstrip-orientation-change");
+    }, { once: true });
+    // Vertical tabs already on before this version of the theme: put the button back once.
+    if (vertical && !Services.prefs.getBoolPref(VERTICAL_DONE, false)) {
+      putBack();
+    }
   } catch (e) {
     console.error("New Tab button (placement):", e);
+  }
+})();
+
+// ---- Page menu, like Safari: opened by the three lines at the left of the address ----
+// The three lines are Firefox's identity (or permissions) button: its click is intercepted before Firefox sees it and opens this menu,
+// whose last rows give access to the panels the button used to open. Only on a site's address (uc-centered); everywhere else, and for
+// the camera / microphone / screen sharing indicators, the button keeps Firefox's behaviour. An HTML popover in the window (see
+// userChrome.css), built once per window; every row calls Firefox's own command.
+(() => {
+  try {
+    const XHTML = "http://www.w3.org/1999/xhtml";
+    const SVG = "http://www.w3.org/2000/svg";
+    const bar = window.gURLBar;
+    const strings = Services.__ucStrings || {};
+    const make = (tag, className, text) => {
+      const el = document.createElementNS(XHTML, tag);
+      if (className) el.className = className;
+      if (text) el.textContent = text;
+      return el;
+    };
+    const icon = (d) => {
+      const svg = document.createElementNS(SVG, "svg");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(SVG, "path");
+      path.setAttribute("d", d);
+      svg.append(path);
+      return svg;
+    };
+    const shortcut = (keyId) => {
+      const key = document.getElementById(keyId);
+      try {
+        return key ? ShortcutUtils.prettifyShortcut(key) : "";
+      } catch (e) {
+        return "";
+      }
+    };
+    const menu = make("div");
+    menu.id = "uc-page-menu";
+    menu.setAttribute("popover", "manual");
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", strings["page-menu"] || "Page menu");
+    const isOpen = () => menu.matches(":popover-open");
+
+    // Which of Firefox's two buttons is shown as the three lines.
+    const opener = () => {
+      const permission = document.getElementById("identity-permission-box");
+      return permission?.getBoundingClientRect().width ? permission : document.getElementById("identity-icon-box");
+    };
+    let returnFocus = false; // opened with the keyboard: Escape gives the focus back to the button
+    const close = () => {
+      if (isOpen()) menu.hidePopover();
+    };
+
+    const item = (key, d, action, keyId) => {
+      const row = make("button", "uc-item");
+      row.setAttribute("role", "menuitem");
+      const label = make("span", "uc-label", strings[key] || key);
+      row.append(icon(d), label);
+      const keys = keyId && shortcut(keyId);
+      if (keys) row.append(make("span", "uc-key", keys));
+      row.addEventListener("click", () => {
+        close();
+        try {
+          action();
+        } catch (e) {
+          console.error("page menu:", e);
+        }
+      });
+      menu.append(row);
+      return { row, label };
+    };
+    const separator = () => menu.append(make("hr"));
+
+    // Firefox's own click on the button, let through by the interception below.
+    let passThrough = false;
+    const nativeClick = (id) => {
+      passThrough = true;
+      try {
+        document.getElementById(id).click();
+      } finally {
+        passThrough = false;
+      }
+    };
+
+    const share = item("share", "M8 10V2M5.3 4.4 8 1.8l2.7 2.6M5 6.6H3.6v7.6h8.8V6.6H11", () =>
+      SharingUtils.shareOnWindows({ contextBrowserToShare: Cu.getWeakReference(gBrowser.selectedBrowser) })
+    );
+    const bookmark = item("add-bookmark", "M4 2.2h8v11.6L8 10.9l-4 2.9z", () => PlacesCommandHook.bookmarkPage(), "addBookmarkAsKb");
+    separator();
+    const reader = item("show-reader", "M3 3.2h10M3 6.4h10M3 9.6h10M3 12.8h6", () => document.getElementById("reader-mode-button").click());
+
+    const zoomRow = make("div", "uc-zoom-row");
+    zoomRow.setAttribute("role", "group");
+    zoomRow.setAttribute("aria-label", strings.zoom || "Zoom");
+    const zoomButton = (className, text, action) => {
+      const b = make("button", className, text);
+      b.setAttribute("role", "menuitem");
+      b.addEventListener("click", () => action(gBrowser.selectedBrowser)); // the menu stays open
+      return b;
+    };
+    const zoomValue = zoomButton("uc-zoom-value", "", (browser) => FullZoom.reset(browser));
+    const zoomOut = zoomButton("", "\u2212", (browser) => FullZoom.reduce(browser));
+    const zoomIn = zoomButton("", "+", (browser) => FullZoom.enlarge(browser));
+    // Names already translated by the zoom pill's Firefox strings would need async l10n; the sign and the row's name are enough.
+    zoomOut.setAttribute("aria-label", `${strings.zoom || "Zoom"} \u2212`);
+    zoomIn.setAttribute("aria-label", `${strings.zoom || "Zoom"} +`);
+    zoomRow.append(icon("M7 2.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2M10.4 10.4 14 14M5 7h4M7 5v4"), make("span", "uc-label", strings.zoom || "Zoom"), zoomOut, zoomValue, zoomIn);
+    menu.append(zoomRow);
+    const setZoom = () => {
+      const percent = Math.round(window.ZoomManager.zoom * 100);
+      try {
+        zoomValue.textContent = gNavigatorBundle.getFormattedString("zoom-button.label", [percent]);
+      } catch (e) {
+        zoomValue.textContent = percent + "%";
+      }
+    };
+
+    item("find", "M3.4 1.8h6L12.6 5v3M3.4 1.8v12.4H7M9.8 9.2a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M11.5 13l1.9 1.8", () => gLazyFindCommand("onFindCommand"), "key_find");
+    item("screenshot", "M2 5V2.6h2.6M11.4 2.6H14V5M14 11v2.4h-2.6M4.6 13.4H2V11M5 5.6h6v4.8H5z", () => document.getElementById("Browser:Screenshot").doCommand(), "key_screenshot");
+    separator();
+    item("extensions", "M2 5.5h3.1a1.5 1.5 0 1 1 2.3 0h4v2.6a1.5 1.5 0 1 1 0 2.3v2.8H2z", () => {
+      // Very narrow window: the button that anchors the panel is hidden, the extensions page opens instead.
+      if (document.getElementById("unified-extensions-button")?.getBoundingClientRect().width) {
+        gUnifiedExtensions.togglePanel();
+      } else {
+        BrowserAddonUI.openAddonsMgr("addons://list/extension");
+      }
+    });
+    const permissions = item("permissions", "M2 4.6h6.2M12 4.6h2M2 11.4h2M7.8 11.4H14M10.1 2.7a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M5.9 9.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8", () => nativeClick("identity-permission-box"));
+    item("site-security", "M4 7h8v6.4H4zM5.6 7V5a2.4 2.4 0 0 1 4.8 0v2", () => {
+      if (opener().id !== "identity-permission-box") {
+        nativeClick("identity-icon-box");
+        return;
+      }
+      // Permissions button shown: the identity button, anchor of the panel, takes its place until the panel closes.
+      bar.setAttribute("uc-show-identity", "");
+      const restore = (event) => {
+        if (event && event.target.localName !== "panel") return;
+        window.removeEventListener("popuphidden", restore, true);
+        bar.removeAttribute("uc-show-identity");
+      };
+      window.addEventListener("popuphidden", restore, true);
+      nativeClick("identity-icon-box");
+      setTimeout(() => { if (!document.querySelector("panel[panelopen]")) restore(); }, 1500); // the panel did not open
+    });
+    document.getElementById("mainPopupSet").parentNode.append(menu);
+
+    const open = (fromKeyboard) => {
+      const browser = gBrowser.selectedBrowser;
+      share.row.hidden = AppConstants.platform !== "win" || !BrowserUtils.getShareableURL(browser.currentURI);
+      bookmark.label.textContent = BookmarkingUI.star?.hasAttribute("starred") ? strings["edit-bookmark"] || "Edit bookmark" : strings["add-bookmark"] || "Add to bookmarks";
+      const readerButton = document.getElementById("reader-mode-button");
+      reader.row.disabled = !readerButton || readerButton.hidden;
+      permissions.row.hidden = !document.getElementById("identity-permission-box")?.hasAttribute("hasPermissions");
+      setZoom();
+      bar.view?.close();
+      menu.showPopover();
+      // Under the field, aligned with its start, kept inside the window.
+      const field = bar.getBoundingClientRect();
+      const width = menu.offsetWidth;
+      const start = window.RTL_UI ? field.right - width : field.left;
+      menu.style.left = `${Math.max(8, Math.min(start, window.innerWidth - width - 8))}px`;
+      menu.style.top = `${field.bottom + 10}px`;
+      menu.scrollTop = 0;
+      returnFocus = fromKeyboard;
+      if (fromKeyboard) menu.querySelector(".uc-item:not(:disabled, [hidden])")?.focus();
+    };
+
+    const inButton = (event) => {
+      if (passThrough || !bar.hasAttribute("uc-centered") || !event.target.closest) return false;
+      return event.target.closest("#identity-icon-box, #identity-permission-box") && !event.target.closest("#webrtc-sharing-icon");
+    };
+    const intercept = (event) => {
+      const key = event.type === "keypress";
+      if (!inButton(event) || (key ? event.key !== "Enter" && event.key !== " " : event.button !== 0)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (isOpen()) close();
+      else open(key);
+    };
+    window.addEventListener("click", intercept, true);
+    window.addEventListener("keypress", intercept, true);
+
+    // Closing: a press anywhere else (page included), Escape, another tab, another page, the window losing focus or changing size.
+    window.addEventListener("mousedown", (event) => {
+      if (isOpen() && !menu.contains(event.target) && !inButton(event)) close();
+    }, true);
+    window.addEventListener("keydown", (event) => {
+      if (!isOpen()) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        close();
+        if (returnFocus) opener()?.focus();
+        return;
+      }
+      const step = { ArrowDown: 1, ArrowUp: -1, Home: "first", End: "last" }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const rows = [...menu.querySelectorAll("button:not(:disabled)")].filter((b) => !b.hidden);
+      const at = rows.indexOf(document.activeElement);
+      const next = step === "first" ? 0 : step === "last" ? rows.length - 1 : at < 0 ? (step > 0 ? 0 : rows.length - 1) : (at + step + rows.length) % rows.length;
+      rows[next].focus({ focusVisible: true });
+    }, true);
+    gBrowser.tabContainer.addEventListener("TabSelect", close);
+    const pages = {
+      onLocationChange(browser, webProgress) {
+        if (webProgress.isTopLevel && browser === gBrowser.selectedBrowser) close();
+      },
+    };
+    gBrowser.addTabsProgressListener(pages);
+    window.addEventListener("FullZoomChange", () => { if (isOpen()) setZoom(); });
+    window.addEventListener("deactivate", close);
+    window.addEventListener("resize", close);
+    window.addEventListener("popupshowing", (event) => { if (event.target.localName !== "tooltip") close(); }, true);
+    window.addEventListener("unload", () => {
+      gBrowser?.removeTabsProgressListener(pages);
+      menu.remove();
+    }, { once: true });
+  } catch (e) {
+    console.error("page menu:", e);
   }
 })();
 

@@ -53,7 +53,11 @@ export class UcTintChild extends JSWindowActorChild {
 
   didDestroy() {
     this.#timers.forEach((m) => this.#cancel(m));
-    this.#mutationWatcher?.disconnect();
+    try {
+      this.#mutationWatcher?.disconnect();
+    } catch (e) {
+      // the page is already gone, and its observer with it
+    }
   }
 
   #cancel(m) {
