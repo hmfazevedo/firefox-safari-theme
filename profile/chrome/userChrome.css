@@ -1746,6 +1746,18 @@ findbar {
 #urlbar .urlbarView {
   --urlbarview-background-color-selected: light-dark(var(--uc-panel-selected), #2b2a33) !important;
 }
+/* Clear glass: a light veil instead of an opaque block for the selected suggestion, a fainter one on hover, and site addresses in a blue
+ * that stays readable whatever the page behind. */
+:root[uc-glass-clear] #urlbar .urlbarView {
+  --urlbarview-background-color-selected: color-mix(in srgb, var(--uc-panel-text) 17%, transparent) !important;
+  --urlbarview-background-color-hover: color-mix(in srgb, var(--uc-panel-text) 9%, transparent) !important;
+}
+:root[uc-glass-clear] #urlbar .urlbarView-row:not([selected]) .urlbarView-url {
+  color: #a9d3ff !important;
+}
+:root[uc-light][uc-glass-clear] #urlbar .urlbarView-row:not([selected]) .urlbarView-url {
+  color: #0050b3 !important;
+}
 /* Buttons everywhere (tab close button, panel entries...): grey hover. Nova derives it from the accent colour, which this file sets to Safari's blue. */
 :root {
   --button-background-color-hover: color-mix(in srgb, currentColor 16%, transparent) !important;
