@@ -873,14 +873,14 @@ panel[type="arrow"] {
 }
 
 /* Clear glass for Firefox's menus and panels. They are separate windows: backdrop-filter cannot reach the page, but Windows 11 blurs what is
- * behind a popup whose native appearance is "menupopup" (Firefox gives it to menus only; the panels get it here). Windows then draws the
- * shadow, the border and the corners (8 px, not adjustable), so ours are removed. Only when Firefox has that backdrop AND Windows'
- * "Transparency effects" are on: without the blur the text of the page would show through. */
+ * behind a popup whose native appearance is "menupopup". Firefox gives it to plain menus only, not to panels nor to the menus of toolbar
+ * buttons (bookmark folders): all get it here. Windows then draws the shadow, the border and the corners (8 px, not adjustable), so ours
+ * are removed. Only when Firefox has that backdrop AND Windows' "Transparency effects" are on: without the blur the text of the page
+ * would show through. */
 @media (-moz-windows-mica-popups) and (prefers-reduced-transparency: no-preference) {
   :root[uc-glass-clear] :is(menupopup, panel[type="arrow"], panel[type="autocomplete-richlistbox"]) {
+    /* Always together: see-through without the native appearance would show the page unblurred. */
     --panel-background-color: var(--uc-glass) !important;
-  }
-  :root[uc-glass-clear] :is(panel[type="arrow"], panel[type="autocomplete-richlistbox"]) {
     appearance: auto !important;
     -moz-default-appearance: menupopup !important;
     --panel-border-color: transparent !important;
